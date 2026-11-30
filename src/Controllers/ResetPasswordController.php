@@ -36,7 +36,7 @@ class ResetPasswordController extends ApiBase {
         if(empty($Token))
             return self::buildResponse($Response, ['Unable to start a password reset!'], 500, true);
 
-        $Result = ResetPasswordRequestHelper::sendResponse($Token);
+        $Result = ResetPasswordRequestHelper::sendResponse($Token, $UserDetails['Email'], $UserDetails['Name']);
 
         if(empty($Result))
             return self::buildResponse($Response, ['Unable to send a password reset response!'], 500, true);

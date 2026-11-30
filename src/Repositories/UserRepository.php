@@ -55,7 +55,7 @@ class UserRepository {
 
             $Filter = ['Email' => $Email];
 
-            $Sql = 'SELECT ID, Type, Email, PasswordHash FROM users WHERE Email = :Email LIMIT 1';
+            $Sql = 'SELECT ID, Type, Name, Email, PasswordHash FROM users WHERE Email = :Email LIMIT 1';
             $Stmt = $KernelConnection->prepare($Sql);
             $Result = $Stmt->execute($Filter);
 
