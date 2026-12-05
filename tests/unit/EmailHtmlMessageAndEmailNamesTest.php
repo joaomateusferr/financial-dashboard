@@ -44,8 +44,8 @@ final class EmailHtmlMessageAndEmailNamesTest extends TestCase {
         $Email = UsersConstants::getDefaultContactEmail();
         $this->assertFalse(empty(self::$Message['sender']));
         $this->assertSame(self::$Message['sender'], $Email);
-        $this->assertFalse(empty(self::$Message['alias']['to'][$Email]));
-        $this->assertSame(self::$Message['alias']['to'][$Email], 'Contact');
+        $this->assertFalse(empty(self::$Message['alias']['from'][$Email]));
+        $this->assertSame(self::$Message['alias']['from'][$Email], 'Contact');
 
     }
 
@@ -54,8 +54,8 @@ final class EmailHtmlMessageAndEmailNamesTest extends TestCase {
         $Email = UsersConstants::getDefaultContactEmail();
         $this->assertFalse(empty(self::$Message['recipients']));
         $this->assertSame(self::$Message['recipients'][0], $Email);
-        $this->assertFalse(empty(self::$Message['alias']['from'][$Email]));
-        $this->assertSame(self::$Message['alias']['from'][$Email], 'Contact');
+        $this->assertFalse(empty(self::$Message['alias']['to'][$Email]));
+        $this->assertSame(self::$Message['alias']['to'][$Email], 'Contact');
 
     }
 
