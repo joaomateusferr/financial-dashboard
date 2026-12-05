@@ -21,11 +21,12 @@ final class EmailHtmlMessageAndEmailNamesTest extends TestCase {
         $EmailContent =  new EmailContent('Subject', 'Simple body', true, '<p><strong>HTML body.</strong></p>');
 
         $Email = UsersConstants::getDefaultContactEmail();
+        $RootEmail = UsersConstants::getDefaultRootData()['Email'];
 
         $MailCatcherHelper = new MailCatcherHelper();
         $MailCatcherHelper->clearMessages();
 
-        $EmailSender = new EmailSender($EmailProvider, ['Email' => $Email, 'Name' => 'Contact'] , [['Email' => $Email, 'Name' => 'Contact']], $EmailContent);
+        $EmailSender = new EmailSender($EmailProvider, ['Email' => $Email, 'Name' => 'Contact'] , [['Email' => $RootEmail, 'Name' => 'Root']], $EmailContent);
         $EmailSender->sendOneByOne();
 
         self::$Message = $MailCatcherHelper->getLastMessage();
@@ -51,11 +52,11 @@ final class EmailHtmlMessageAndEmailNamesTest extends TestCase {
 
     public function testVerifyMessageRecipients(): void {
 
-        $Email = UsersConstants::getDefaultContactEmail();
+        $Email = UsersConstants::getDefaultRootData()['Email'];
         $this->assertFalse(empty(self::$Message['recipients']));
         $this->assertSame(self::$Message['recipients'][0], $Email);
         $this->assertFalse(empty(self::$Message['alias']['to'][$Email]));
-        $this->assertSame(self::$Message['alias']['to'][$Email], 'Contact');
+        $this->assertSame(self::$Message['alias']['to'][$Email], 'Root');
 
     }
 
