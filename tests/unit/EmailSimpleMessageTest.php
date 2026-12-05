@@ -20,13 +20,14 @@ final class EmailSimpleMessageTest extends TestCase {
         $EmailProvider = EmailHelper::buildProvider();
         $EmailContent =  new EmailContent('Subject', 'Simple body');
 
+        $Email = UsersConstants::getDefaultContactEmail();
         $DefaultRootCredentials = UsersConstants::getDefaultRootData();
         $RootEmail = $DefaultRootCredentials['Email'];
 
         $MailCatcherHelper = new MailCatcherHelper();
         $MailCatcherHelper->clearMessages();
 
-        $EmailSender = new EmailSender($EmailProvider, $RootEmail, [$RootEmail], $EmailContent);
+        $EmailSender = new EmailSender($EmailProvider, $Email, [$RootEmail], $EmailContent);
         $EmailSender->sendOneByOne();
 
         self::$Message = $MailCatcherHelper->getLastMessage();
@@ -43,7 +44,7 @@ final class EmailSimpleMessageTest extends TestCase {
     public function testVerifyMessageSender(): void {
 
         $this->assertFalse(empty(self::$Message['sender']));
-        $this->assertSame(self::$Message['sender'], UsersConstants::getDefaultRootData()['Email']);
+        $this->assertSame(self::$Message['sender'], UsersConstants::getDefaultContactEmail());
 
     }
 
