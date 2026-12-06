@@ -16,9 +16,12 @@
 
         <form class="form-grid" method="post" action="/reset-password/result" novalidate>
 
+            <input type="hidden" id="Token" name="Token" value="<?php echo htmlspecialchars($Token, ENT_QUOTES, 'UTF-8'); ?>">
+            <input type="hidden" id="EmailValue" name="Email" value="<?php echo htmlspecialchars($Email, ENT_QUOTES, 'UTF-8'); ?>">
+
             <div class="form-field">
                 <label class="form-label" for="Email">E-mail</label>
-                <input class="form-input" type="email" id="Email" name="Email" placeholder="user@domain.com" value=<?php echo $Email; ?> autocomplete="email" disabled required>
+                <input class="form-input" type="email" id="Email" placeholder="user@domain.com" value="<?php echo htmlspecialchars($Email, ENT_QUOTES, 'UTF-8'); ?>" autocomplete="email" disabled>
             </div>
 
             <div class="form-field">

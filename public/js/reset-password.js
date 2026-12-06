@@ -38,6 +38,31 @@ const ResetPassword = {
 
     validateForm: function(Form, AlertBox) {
 
+        const Token = Form.querySelector('input[name="Token"]');
+        const EmailValue = Form.querySelector('input[name="Email"]');
+
+        if (!Token || Token.value.trim() === '') {
+
+            AlertBox.textContent = 'The reset token is required!';
+            AlertBox.hidden = false;
+
+            if (Token) {
+                Token.focus();
+            }
+
+            return false;
+
+        }
+
+        if (!EmailValue || EmailValue.value.trim() === '') {
+
+            AlertBox.textContent = 'The email field is mandatory!';
+            AlertBox.hidden = false;
+            document.getElementById('Email')?.focus();
+            return false;
+
+        }
+
         if (!Form.checkValidity()) { //HTML field validations
 
             const InvalidField = Form.querySelector(':invalid');
