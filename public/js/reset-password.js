@@ -1,5 +1,41 @@
 const ResetPassword = {
 
+    startCountdown: function(Countdown) {
+
+        const ExpiresAt = Number(Countdown.dataset.expiresAt);
+
+        if (!Number.isFinite(ExpiresAt) || ExpiresAt <= 0) {
+            return;
+        }
+
+        const Deadline = ExpiresAt * 1000;
+        const SubmitButton = Countdown.closest('.page-card')?.querySelector('form button[type="submit"]');
+
+        const UpdateCountdown = () => {
+
+            const RemainingSeconds = Math.max(0, Math.ceil((Deadline - Date.now()) / 1000));
+            const Minutes = Math.floor(RemainingSeconds / 60).toString().padStart(2, '0');
+            const Seconds = (RemainingSeconds % 60).toString().padStart(2, '0');
+
+            Countdown.textContent = `${Minutes}:${Seconds}`;
+
+            if (RemainingSeconds === 0) {
+                if (SubmitButton) {
+                    SubmitButton.disabled = true;
+                }
+
+                window.location.replace('/reset-password-expired');
+                return;
+            }
+
+            window.setTimeout(UpdateCountdown, 1000);
+
+        };
+
+        UpdateCountdown();
+
+    },
+
     validateForm: function(Form, AlertBox) {
 
         if (!Form.checkValidity()) { //HTML field validations

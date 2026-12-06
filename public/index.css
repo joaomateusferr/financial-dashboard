@@ -277,6 +277,14 @@ body {
     background: var(--primary-hover);
 }
 
+.form-grid button[type="submit"]:disabled {
+    background: color-mix(in srgb, var(--border-color) 65%, var(--sidebar-bg));
+    border-color: var(--border-color);
+    color: var(--text-color);
+    cursor: not-allowed;
+    opacity: 1;
+}
+
 .btn-primary:focus,
 .btn-secondary:focus {
     outline: none;

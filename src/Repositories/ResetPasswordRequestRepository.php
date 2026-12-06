@@ -41,7 +41,7 @@ class ResetPasswordRequestRepository {
 
     }
 
-    public static function getUserID(string $Token) : ?int {
+    public static function get(string $Token) : ?array {
 
         try {
 
@@ -50,14 +50,14 @@ class ResetPasswordRequestRepository {
             if(empty($KernelConnection))
                 return null;
 
-            $Sql = 'SELECT UserID FROM reset_password_requests WHERE Token = :Token';
+            $Sql = 'SELECT UserID, ExpiresAt FROM reset_password_requests WHERE Token = :Token';
             $Stmt = $KernelConnection->prepare($Sql);
             $Stmt->bindValue(':Token', $Token);
             $Result = $Stmt->execute();
 
 
             if($Result && $Stmt->rowCount() > 0)
-                return $Stmt->fetch()['UserID'];
+                return $Stmt->fetch();
 
 
         } catch (Exception $Exception) {

@@ -1,9 +1,13 @@
-<?php echo $ID; ?>
 <section class="page-shell overflow-x-auto">
 
     <div class="page-card">
 
-        <h1 class="page-title">Start password reset</h1>
+        <div class="reset-countdown" role="timer" aria-live="polite" aria-label="Time until the reset link expires">
+            <span class="reset-countdown-label">Expires in:</span>
+            <strong id="reset-countdown" data-expires-at="<?php echo (int) $ExpiresAt; ?>">--:--</strong>
+        </div>
+
+        <h1 class="page-title">Password reset</h1>
 
         <p class="page-description">Enter your details to start the password reset.</p>
 
@@ -14,7 +18,7 @@
 
             <div class="form-field">
                 <label class="form-label" for="Email">E-mail</label>
-                <input class="form-input" type="email" id="Email" name="Email" placeholder="user@domain.com" autocomplete="email" required>
+                <input class="form-input" type="email" id="Email" name="Email" placeholder="user@domain.com" value=<?php echo $Email; ?> autocomplete="email" disabled required>
             </div>
 
             <div class="form-field">
@@ -32,12 +36,50 @@
         </form>
 
         <div class="page-footer">
-            Do you already have an account? <a href="<?php echo "/login";?>">Login</a>
+            Would you like to log in? <a href="<?php echo "/login";?>">Login</a>
         </div>
 
     </div>
 
 </section>
+
+<style>
+    .reset-countdown {
+        --reset-countdown-background: #171717;
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid #404040;
+        border-radius: 10px;
+        background: var(--reset-countdown-background);
+    }
+
+    .reset-countdown-label {
+        color: #ececec;
+        font-size: .88rem;
+        text-align: center;
+    }
+
+    .reset-countdown strong {
+        min-width: 88px;
+        padding: 7px 10px;
+        border: 1px solid color-mix(in srgb, var(--primary) 30%, var(--border-color));
+        border-radius: 7px;
+        background: color-mix(in srgb, var(--primary) 9%, var(--sidebar-bg));
+        color: var(--primary);
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 1.25rem;
+        font-variant-numeric: tabular-nums;
+        font-weight: 750;
+        letter-spacing: .08em;
+        line-height: 1;
+        text-align: center;
+        text-shadow: 0 0 12px color-mix(in srgb, var(--primary) 22%, transparent);
+    }
+</style>
 
 <script src="/js/reset-password.js" defer></script>
 
@@ -60,6 +102,16 @@
             }
 
         });
+
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+
+        const Countdown = document.getElementById('reset-countdown');
+
+        if (Countdown) {
+            ResetPassword.startCountdown(Countdown);
+        }
 
     });
 
