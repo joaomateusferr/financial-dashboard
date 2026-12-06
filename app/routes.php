@@ -29,6 +29,7 @@ return function (App $App) {
     $App->get('/login', [HomeController::class, 'login']);
     $App->get('/start-reset-password', [HomeController::class, 'startResetPassword']);
     $App->get('/reset-password/{Token}', [HomeController::class, 'resetPassword']);
+    $App->get('/reset-password-expired', [HomeController::class, 'resetPasswordExpired']);
 
     //Operations
     $App->post('/signin/result', [OperationController::class, 'signin']);
