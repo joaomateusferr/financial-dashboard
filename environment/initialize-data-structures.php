@@ -18,6 +18,8 @@ try{
             Email VARCHAR(255) NOT NULL UNIQUE,
             PasswordHash VARCHAR(255) NOT NULL,
             Type ENUM('STANDARD','ADMIN') NOT NULL DEFAULT 'STANDARD',
+            CreatedAt INT UNSIGNED NOT NULL,
+            UpdatedAt INT UNSIGNED NULL,
             CustomerServerID INT NOT NULL
         )",
         "CREATE INDEX IDX_Identifier ON users (Identifier)",
@@ -36,6 +38,7 @@ try{
             UserID BIGINT UNSIGNED NOT NULL,
             CreatedAt INT UNSIGNED NOT NULL DEFAULT (UNIX_TIMESTAMP()),
             ExpiresAt INT UNSIGNED NOT NULL,
+            UsedAt INT UNSIGNED DEFAULT NULL,
             FOREIGN KEY (UserID) REFERENCES users(ID)
         )"
     ];
