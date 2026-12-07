@@ -18,6 +18,7 @@ class UserRepository {
             'Email' => $Email,
             'PasswordHash' => Password::generatePasswordHash($Password),
             'Type' => UsersConstants::getDefaultType(),
+            'CreatedAt' => time(),
             'CustomerServerID' => ServersConstants::getCurrentCustomerServerID(),
         ];
 
@@ -28,7 +29,7 @@ class UserRepository {
             if(empty($KernelConnection))
                 return false;
 
-            $Sql = 'INSERT INTO users (Email, PasswordHash, Type, CustomerServerID) VALUES (:Email, :PasswordHash, :Type, :CustomerServerID)';
+            $Sql = 'INSERT INTO users (Email, PasswordHash, Type, CreatedAt, CustomerServerID) VALUES (:Email, :PasswordHash, :Type, :CreatedAt, :CustomerServerID)';
             $Stmt = $KernelConnection->prepare($Sql);
             $Result = $Stmt->execute($User);
             return true;
@@ -85,9 +86,10 @@ class UserRepository {
             if(empty($KernelConnection))
                 return false;
 
-            $Sql = 'UPDATE users SET Type = :Type WHERE ID = :ID';
+            $Sql = 'UPDATE users SET Type = :Type, UpdatedAt = :UpdatedAt WHERE ID = :ID';
             $Stmt = $KernelConnection->prepare($Sql);
             $Stmt->bindValue(':Type', $Type);
+            $Stmt->bindValue(':UpdatedAt', time());
             $Stmt->bindValue(':ID', $ID);
             $Result = $Stmt->execute();
 
@@ -114,9 +116,10 @@ class UserRepository {
             if(empty($KernelConnection))
                 return false;
 
-            $Sql = 'UPDATE users SET Name = :Name WHERE ID = :ID';
+            $Sql = 'UPDATE users SET Name = :Name, UpdatedAt = :UpdatedAt WHERE ID = :ID';
             $Stmt = $KernelConnection->prepare($Sql);
             $Stmt->bindValue(':Name', $NewName);
+            $Stmt->bindValue(':UpdatedAt', time());
             $Stmt->bindValue(':ID', $ID);
             $Result = $Stmt->execute();
 
@@ -143,9 +146,10 @@ class UserRepository {
             if(empty($KernelConnection))
                 return null;
 
-            $Sql = 'UPDATE users SET Identifier = :Identifier WHERE ID = :ID';
+            $Sql = 'UPDATE users SET Identifier = :Identifier, UpdatedAt = :UpdatedAt WHERE ID = :ID';
             $Stmt = $KernelConnection->prepare($Sql);
             $Stmt->bindValue(':Identifier', $NewIdentifier);
+            $Stmt->bindValue(':UpdatedAt', time());
             $Stmt->bindValue(':ID', $ID);
             $Result = $Stmt->execute();
 
@@ -203,6 +207,40 @@ class UserRepository {
         }
 
         return $UserDetails;
+
+    }
+
+    public static function updatePassword(string $ID, string $NewPassword) : ?bool  {
+
+        $PasswordHash = Password::generatePasswordHash($NewPassword);
+
+        try{
+
+            $KernelConnection = DatabaseHelper::getConnection('kernel');
+
+            if(empty($KernelConnection))
+                return null;
+
+            $Time = time();
+
+            $Sql = 'UPDATE users SET PasswordHash = :PasswordHash, UpdatedAt = :UpdatedAt WHERE ID = :ID';
+            $Stmt = $KernelConnection->prepare($Sql);
+            $Stmt->bindValue(':PasswordHash', $PasswordHash);
+            $Stmt->bindValue(':UpdatedAt', $Time);
+            $Stmt->bindValue(':ID', $ID);
+            $Result = $Stmt->execute();
+
+            if($Result)
+                return true;
+
+        }catch (Exception $Exception){
+
+            Log::add('ALERT','update-user-password-hash', $Exception->getMessage());
+            return null;
+
+        }
+
+        return false;
 
     }
 
