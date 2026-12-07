@@ -50,7 +50,7 @@ class ResetPasswordRequestRepository {
             if(empty($KernelConnection))
                 return null;
 
-            $Sql = 'SELECT UserID, ExpiresAt FROM reset_password_requests WHERE Token = :Token';
+            $Sql = 'SELECT UserID, ExpiresAt, UsedAt FROM reset_password_requests WHERE Token = :Token';
             $Stmt = $KernelConnection->prepare($Sql);
             $Stmt->bindValue(':Token', $Token);
             $Result = $Stmt->execute();
@@ -63,6 +63,37 @@ class ResetPasswordRequestRepository {
         } catch (Exception $Exception) {
 
             Log::add('ALERT','get-reset-password-request', $Exception->getMessage());
+            return null;
+
+        }
+
+        return null;
+
+    }
+
+    public static function setAsUsed(string $Token) : ?bool {
+
+        try {
+
+            $KernelConnection = DatabaseHelper::getConnection('kernel');
+
+            if(empty($KernelConnection))
+                return null;
+
+            $Sql = 'UPDATE reset_password_requests SET UsedAt = :UsedAt WHERE Token = :Token';
+            $Stmt = $KernelConnection->prepare($Sql);
+            $Stmt->bindValue(':UsedAt', time());
+            $Stmt->bindValue(':Token', $Token);
+            $Result = $Stmt->execute();
+
+
+            if($Result)
+                return true;
+
+
+        } catch (Exception $Exception) {
+
+            Log::add('ALERT','set-as-used-reset-password-request', $Exception->getMessage());
             return null;
 
         }
