@@ -193,4 +193,93 @@ class OperationController extends UiBase {
 
     }
 
+    public function resetPassword(Request $Request, Response $Response) {
+
+        $Footer = 'Do you want to try again? <a href="/start-reset-password">Reset Password</a>';
+
+        $Data = empty($_POST) ? [] : $_POST;
+
+        if(empty($Data['Email']))
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'The email field is mandatory!', 'Footer' => $Footer]);
+
+        $Data['Email'] = trim($Data['Email']);
+
+        if(!filter_var($Data['Email'], FILTER_VALIDATE_EMAIL))
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'The email field must contain a valid email address!', 'Footer' => $Footer]);
+
+        if(empty($Data['Token']))
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'The token field is mandatory!', 'Footer' => $Footer]);
+
+        $Data['Token'] = trim($Data['Token']);
+
+        if(empty($Data['Password']))
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'The password field is mandatory!', 'Footer' => $Footer]);
+
+        $Data['Password'] = trim($Data['Password']);
+
+        $PasswordMinimumPasswordSecurityResult = Password::validateMinimumPasswordSecurity($Data['Password']);
+
+        if(!empty($PasswordMinimumPasswordSecurityResult))
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => $PasswordMinimumPasswordSecurityResult[0], 'Footer' => $Footer]);
+
+        $Data['PasswordConfirmation'] = trim($Data['PasswordConfirmation']);
+
+        if(empty($Data['PasswordConfirmation']))
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'The password confirmation field is mandatory!', 'Footer' => $Footer]);
+
+        if($Data['Password'] != $Data['PasswordConfirmation'])
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => "The passwords don't match!", 'Footer' => $Footer]);
+
+        $Result = APIRequestHelper::sendRequest($_SERVER['HTTP_USER_AGENT'], 'GET','/reset-password',['Token' => $Data['Token']],["Content-type: application/json"]);
+
+        if($Result === false)
+            $Result = ['error' => true, 'result' => ['Request issue!']];
+
+        if(!empty($Result['error'])){
+
+            $Description = !empty($Result['result']) ? $Result['result'][0] : '';
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => $Description, 'Footer' => $Footer]);
+
+        } else {
+
+            if(empty($Result['result']['Email']))
+                return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'Empty Email!', 'Footer' => $Footer]);
+
+            if(empty($Result['result']['ExpiresAt']))
+                return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'Empty expires at!', 'Footer' => $Footer]);
+
+            if($Result['result']['ExpiresAt'] <= time())
+                return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'Reset password request expired!', 'Footer' => $Footer]);
+
+            if($Result['result']['ExpiresAt'] <= time())
+                return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'Reset password request expired!', 'Footer' => $Footer]);
+
+            if($Result['result']['Email'] != $Data['Email'])
+                return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'Invalid email!', 'Footer' => $Footer]);
+
+            $Result = APIRequestHelper::sendRequest($_SERVER['HTTP_USER_AGENT'], 'PATCH','/reset-password',['Email' => $Data['Email'], 'Token' => $Data['Token'], 'Password' => $Data['Password'], 'PasswordConfirmation' => $Data['PasswordConfirmation']],["Content-type: application/json"]);
+
+            if($Result === false)
+                $Result = ['error' => true, 'result' => ['Request issue!']];
+
+            if(!empty($Result['error'])){
+
+                $Description = !empty($Result['result']) ? $Result['result'][0] : '';
+                return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => $Description, 'Footer' => 'Do you want to try again? <a href="/start-reset-password">Reset Password</a>']);
+
+            } else {
+
+                $Title = 'Success:';
+                $Description = !empty($Result['result']) ? $Result['result'][0] : '';
+                $Footer = 'Do you want to login? <a href="/login">Login</a>';
+
+                return self::buildResponse($Response, 'generic-result.php', ['Title' => $Title, 'Description' => $Description, 'Footer' => $Footer]);
+
+            }
+
+
+        }
+
+    }
+
 }

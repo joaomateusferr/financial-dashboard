@@ -73,6 +73,9 @@ class HomeController extends UiBase {
             if($Result['result']['ExpiresAt'] <= time())
                 return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'Reset password request expired!', 'Footer' => 'Do you want to try again? <a href="/start-reset-password">Reset Password</a>']);
 
+            if(!empty($Result['result']['UsedAt']))
+                return self::buildResponse($Response, 'generic-result.php', ['Title' => 'Error:', 'Description' => 'Reset password request has already been used!', 'Footer' => 'Do you want to try again? <a href="/start-reset-password">Reset Password</a>']);
+
             return self::buildResponse($Response, 'reset-password.php', ['Email' => $Result['result']['Email'], 'Token' => $Token, 'ExpiresAt' => $Result['result']['ExpiresAt']]);
 
         }
