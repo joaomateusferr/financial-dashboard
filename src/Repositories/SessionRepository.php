@@ -2,9 +2,11 @@
 
 namespace App\Repositories;
 
-use App\Services\MariaDB;
-use App\Helpers\SessionHelper;
 use \Exception;
+use App\Services\MariaDB;
+use App\Services\Log;
+use App\Helpers\SessionHelper;
+use App\Helpers\DatabaseHelper;
 
 class SessionRepository {
 
@@ -176,6 +178,90 @@ class SessionRepository {
                 $KernelConnection->close();
 
             }
+
+        }
+
+        return true;
+
+    }
+
+    public static function getSessionsFromUser(int $UserID, array $Fields = []) : ?array {
+
+        try {
+
+            $FieldsString = '*';
+
+            if(!empty($Fields))
+                $FieldsString = implode(', ', $Fields);
+
+            $KernelConnection = DatabaseHelper::getConnection('kernel');
+
+            if(empty($KernelConnection))
+                return null;
+
+            $SessionsFromUser = [];
+
+            $Sql = 'SELECT '.$FieldsString.' FROM sessions WHERE UserID = :UserID';
+            $Stmt = $KernelConnection->prepare($Sql);
+            $Stmt->bindValue(':UserID', $UserID);
+            $Result = $Stmt->execute();
+
+            if($Result && $Stmt->rowCount()){
+
+                while($Row = $Stmt->fetch()){
+
+                    $SessionsFromUser[] = $Row;
+
+                }
+
+            }
+
+            return $SessionsFromUser;
+
+        } catch (Exception $Exception) {
+
+            Log::add('ALERT','get-sessions-from-user', $Exception->getMessage());
+            return null;
+
+        }
+
+    }
+
+    public static function deleteById(string $ID) : ?bool {
+
+        try {
+
+            $KernelConnection = DatabaseHelper::getConnection('kernel');
+
+            if(empty($KernelConnection))
+                return null;
+
+            $Sql = 'DELETE FROM sessions WHERE ID = :ID';
+            $Stmt = $KernelConnection->prepare($Sql);
+            $Stmt->bindValue(':ID', $ID);
+            $Result = $Stmt->execute();
+
+            return $Result;
+
+        } catch (Exception $Exception) {
+
+            Log::add('ALERT','delete-sessions-by-id', $Exception->getMessage());
+            return null;
+
+        }
+
+    }
+
+    public static function deleteAllSessionsFromUser(int $UserID) : bool {
+
+        $SessionsFromUser = self::getSessionsFromUser($UserID, ['ID']);
+
+        if(empty($SessionsFromUser))
+            return false;
+
+        foreach($SessionsFromUser as $Session){
+
+            self::deleteById($Session['ID']);
 
         }
 
