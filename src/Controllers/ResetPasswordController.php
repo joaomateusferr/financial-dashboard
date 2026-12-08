@@ -6,6 +6,7 @@ use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use App\Services\ApiBase;
 use App\Repositories\UserRepository;
+use App\Repositories\SessionRepository;
 use App\Repositories\ResetPasswordRequestRepository;
 use App\Helpers\ResetPasswordRequestHelper;
 use App\Helpers\DatabaseHelper;
@@ -133,6 +134,8 @@ class ResetPasswordController extends ApiBase {
             return self::buildResponse($Response, ["Unable to update password!"], 500, true);
 
         $SetAsUsedResult = ResetPasswordRequestRepository::setAsUsed($Data['Token']);
+
+        SessionRepository::deleteAllSessionsFromUser($ResetPasswordDetails['UserID']);
 
         DatabaseHelper::disconnect('kernel');
 
