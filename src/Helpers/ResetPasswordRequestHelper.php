@@ -29,8 +29,8 @@ class ResetPasswordRequestHelper {
 
         $ContactEmail = UsersConstants::getDefaultContactEmail();
         $Url = $_SERVER['API_BASE_URL'].'/reset-password/'.$Token;
-        $Sender = [['Email' => $ContactEmail, 'Name' => 'Contact']];
-        $Recipients = empty($Name) ? $Email : ['Email' => $Email, 'Name' => $Name];
+        $Sender = ['Email' => $ContactEmail, 'Name' => 'Contact'];
+        $Recipients = empty($Name) ? [$Email] : [['Email' => $Email, 'Name' => $Name]];
 
         $EmailProvider = EmailHelper::buildProvider();
         $EmailContent =  new EmailContent('Reset password', 'Reset your password by clicking the link: '.$Url, true, '<p><strong>Reset your password by clicking the link:</strong>'.$Url.'</p>');
