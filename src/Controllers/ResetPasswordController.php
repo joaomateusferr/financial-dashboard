@@ -26,7 +26,7 @@ class ResetPasswordController extends ApiBase {
 
         DatabaseHelper::connect('kernel', 'kernel');
 
-        $UserDetails = UserRepository::retrieveUserDetailsByEmail($Data['Email']);
+        $UserDetails = UserRepository::retrieveUserDetailsByEmail($Data['Email'], ['ID','Email','Name']);
 
         if(empty($UserDetails))
             return self::buildResponse($Response, ['Unable to fetch data!'], 500, true);

@@ -41,7 +41,7 @@ class ResetPasswordRequestRepository {
 
     }
 
-    public static function get(string $Token) : ?array {
+    public static function get(string $Token, bool $ValidOnly = true) : ?array {
 
         try {
 
@@ -51,8 +51,17 @@ class ResetPasswordRequestRepository {
                 return null;
 
             $Sql = 'SELECT UserID, ExpiresAt, UsedAt FROM reset_password_requests WHERE Token = :Token';
+
+            if($ValidOnly)
+                $Sql .= ' AND ExpiresAt > :Time AND UsedAt IS NULL';
+
             $Stmt = $KernelConnection->prepare($Sql);
+
             $Stmt->bindValue(':Token', $Token);
+
+            if($ValidOnly)
+                $Stmt->bindValue(':Time', time());
+
             $Result = $Stmt->execute();
 
 
@@ -99,6 +108,53 @@ class ResetPasswordRequestRepository {
         }
 
         return null;
+
+    }
+
+    public static function getAllFromAUser(string $UserID, bool $ValidOnly = true) : ?array {
+
+        try {
+
+            $KernelConnection = DatabaseHelper::getConnection('kernel');
+
+            if(empty($KernelConnection))
+                return null;
+
+            $Sql = 'SELECT ID, Token FROM reset_password_requests WHERE UserID = :UserID';
+
+            if($ValidOnly)
+                $Sql .= ' AND ExpiresAt > :Time AND UsedAt IS NULL';
+
+            $Stmt = $KernelConnection->prepare($Sql);
+
+            $Stmt->bindValue(':UserID', $UserID);
+
+            if($ValidOnly)
+                $Stmt->bindValue(':Time', time());
+
+            $Result = $Stmt->execute();
+
+            $Lines = [];
+
+            if($Result && $Stmt->rowCount() > 0){
+
+                while($Row = $Stmt->fetch()){
+
+                    $Lines[] = $Row;
+
+                }
+
+            }
+
+            return $Lines;
+
+
+        } catch (Exception $Exception) {
+
+            Log::add('ALERT','get-reset-password-requests-from-user', $Exception->getMessage());
+            return null;
+
+        }
 
     }
 

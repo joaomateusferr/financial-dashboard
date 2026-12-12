@@ -27,7 +27,7 @@ class SessionController extends ApiBase {
 
         DatabaseHelper::connect('kernel', 'kernel');
 
-        $UserDetails = UserRepository::retrieveUserDetailsByEmail($Data['Email']);
+        $UserDetails = UserRepository::retrieveUserDetailsByEmail($Data['Email'], ['ID','PasswordHash']);
 
         if(is_null($UserDetails))
             return self::buildResponse($Response, ['Unable to fetch user data!'], 500, true);

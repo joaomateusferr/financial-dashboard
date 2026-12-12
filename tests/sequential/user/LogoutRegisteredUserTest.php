@@ -16,7 +16,7 @@ final class LogoutRegisteredUserTest extends HTTPResponseTest {
         $TestEmail = 'joao.ferreira@gmail.com';
 
         DatabaseHelper::connect('kernel', 'kernel');
-        $UserDetails = UserRepository::retrieveUserDetailsByEmail($TestEmail);
+        $UserDetails = UserRepository::retrieveUserDetailsByEmail($TestEmail, ['ID']);
         DatabaseHelper::disconnect('kernel');
 
         if(empty($UserDetails))
