@@ -44,7 +44,8 @@
         "user-tests": "./vendor/bin/phpunit --testsuite sequential-user",
         "sequential-common-information-exchange-traded-assets-tests": "./vendor/bin/phpunit --testsuite sequential-common-information-exchange-traded-assets",
         "tests": "./vendor/bin/phpunit --exclude-testsuite sequential-user,sequential-common-information-exchange-traded-assets",
-        "run-all-tests": ["@clear-database","@initialize-database","@user-tests","@sequential-common-information-exchange-traded-assets-tests","@tests"]
+        "run-all-tests": ["@clear-database","@initialize-database","@user-tests","@sequential-common-information-exchange-traded-assets-tests","@tests"],
+        "run-all-tests-dox": ["@clear-database","@initialize-database","@user-tests --testdox","@sequential-common-information-exchange-traded-assets-tests --testdox","@tests --testdox"]
     },
     "config": {
     "audit": {
