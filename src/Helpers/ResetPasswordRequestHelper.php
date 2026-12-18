@@ -25,7 +25,7 @@ class ResetPasswordRequestHelper {
 
     }
 
-    public static function sendResponse(string $Token, string $Email, string $Name = '') : bool {
+    public static function sendResponse(string $Token, string $Email, ?string $Name) : bool {
 
         $ContactEmail = UsersConstants::getDefaultContactEmail();
         $Url = $_SERVER['API_BASE_URL'].'/reset-password/'.$Token;
