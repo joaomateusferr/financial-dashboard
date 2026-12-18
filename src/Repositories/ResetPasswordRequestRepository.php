@@ -111,7 +111,7 @@ class ResetPasswordRequestRepository {
 
     }
 
-    public static function getAllFromAUser(string $UserID, bool $ValidOnly = true) : ?array {
+    public static function getAllFromAUser(int $UserID, bool $ValidOnly = true) : ?array {
 
         try {
 

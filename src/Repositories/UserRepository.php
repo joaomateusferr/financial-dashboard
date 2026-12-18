@@ -175,12 +175,12 @@ class UserRepository {
     public static function retrieveUserDetailsBySID(string $SID) : bool | array  {
 
         $Session = SessionRepository::get($SID, ['UserID']);
-        $UserDetails = self::retrieveUserDetailsByID($Session['UserID'], ['ID', 'Name', 'Identifier', 'Email', 'Type', 'CustomerServerID']);
+        $UserDetails = self::retrieveUserDetailsByID((int) $Session['UserID'], ['ID', 'Name', 'Identifier', 'Email', 'Type', 'CustomerServerID']);
         return $UserDetails;
 
     }
 
-    public static function retrieveUserDetailsByID(string $ID, array $Fields = []) : ?array  {
+    public static function retrieveUserDetailsByID(int $ID, array $Fields = []) : ?array  {
 
         $FieldsString = '*';
 
