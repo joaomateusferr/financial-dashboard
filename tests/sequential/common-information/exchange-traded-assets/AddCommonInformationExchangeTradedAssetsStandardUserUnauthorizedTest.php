@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+require dirname(__DIR__,4).'/config.php';
 
 use TestDependencies\HTTP\HTTPResponseTest;
 
@@ -10,8 +10,8 @@ final class AddCommonInformationExchangeTradedAssetsStandardUserUnauthorizedTest
 
     public static function setUpBeforeClass(): void {
 
-        $Email = 'joao.ferreira@gmail.com';
-        $Password = 'Test1401!';
+        $Email = 'joao.ferreira@'.$_SERVER['DOMAIN'];
+        $Password = 'TestPassword1401!';
 
         self::$Cookie = self::login($Email, $Password);
 
