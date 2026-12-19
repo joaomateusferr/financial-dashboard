@@ -56,7 +56,7 @@ class ResetPasswordController extends ApiBase {
 
         DatabaseHelper::connect('kernel', 'kernel');
 
-        $ResetPasswordDetails = ResetPasswordRequestRepository::get($Data['Token']);
+        $ResetPasswordDetails = ResetPasswordRequestRepository::get($Data['Token'], false);
 
         if(empty($ResetPasswordDetails['UserID']))
             return self::buildResponse($Response, ['Unable to fetch token data!'], 500, true);
