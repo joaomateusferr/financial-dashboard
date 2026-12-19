@@ -29,27 +29,3 @@
 </section>
 
 <script src="/js/start-reset-password.js" defer></script>
-
-<script>
-
-    document.addEventListener('DOMContentLoaded', () => {
-
-        const Form = document.querySelector('.form-grid');
-        const AlertBox = document.getElementById('form-alert');
-
-        Form.addEventListener('submit', (Event) => {
-
-            const IsValid = StartResetPassword.validateForm(Form, AlertBox);
-
-            if (!IsValid) {
-
-                Event.preventDefault();
-                return;
-
-            }
-
-        });
-
-    });
-
-</script>
