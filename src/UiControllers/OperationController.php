@@ -19,37 +19,37 @@ class OperationController extends UiBase {
         $DefaultErrorFooter = 'Do you want to try again? <a href="/signin">Signin</a>';
 
         if(empty($Data['Email']))
-            return self::buildResponse($Response, 'signin-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field is mandatory!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field is mandatory!', 'Footer' => $DefaultErrorFooter]);
 
         $Data['Email'] = trim($Data['Email']);
 
         if(!filter_var($Data['Email'], FILTER_VALIDATE_EMAIL))
-            return self::buildResponse($Response, 'signin-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field must contain a valid email address!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field must contain a valid email address!', 'Footer' => $DefaultErrorFooter]);
 
         if(empty($Data['EmailConfirmation']))
-            return self::buildResponse($Response, 'signin-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email confirmation field is mandatory!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email confirmation field is mandatory!', 'Footer' => $DefaultErrorFooter]);
 
         $Data['EmailConfirmation'] = trim($Data['EmailConfirmation']);
 
         if($Data['Email'] != $Data['EmailConfirmation'])
-            return self::buildResponse($Response, 'signin-result.php', ['Title' => $DefaultErrorTitle, 'Description' => "The emails don't match!", 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => "The emails don't match!", 'Footer' => $DefaultErrorFooter]);
 
         if(empty($Data['Password']))
-            return self::buildResponse($Response, 'signin-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The password field is mandatory!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The password field is mandatory!', 'Footer' => $DefaultErrorFooter]);
 
         $PasswordMinimumPasswordSecurityResult = Password::validateMinimumPasswordSecurity($Data['Password']);
 
         if(!empty($PasswordMinimumPasswordSecurityResult))
-            return self::buildResponse($Response, 'signin-result.php', ['Title' => $DefaultErrorTitle, 'Description' => $PasswordMinimumPasswordSecurityResult[0], 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => $PasswordMinimumPasswordSecurityResult[0], 'Footer' => $DefaultErrorFooter]);
 
         if(empty($Data['PasswordConfirmation']))
-            return self::buildResponse($Response, 'signin-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The password confirmation field is mandatory!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The password confirmation field is mandatory!', 'Footer' => $DefaultErrorFooter]);
 
         if($Data['Password'] != $Data['PasswordConfirmation'])
-            return self::buildResponse($Response, 'signin-result.php', ['Title' => $DefaultErrorTitle, 'Description' => "The passwords don't match!", 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => "The passwords don't match!", 'Footer' => $DefaultErrorFooter]);
 
         if(empty($Data['Terms']))
-            return self::buildResponse($Response, 'signin-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'Accepting the terms is mandatory!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'Accepting the terms is mandatory!', 'Footer' => $DefaultErrorFooter]);
 
         $Result = APIRequestHelper::sendRequest($_SERVER['HTTP_USER_AGENT'], 'POST','/user',['Email' => $Data['Email'], 'Password' => $Data['Password']],["Content-type: application/json"]);
 
@@ -60,7 +60,7 @@ class OperationController extends UiBase {
         $Description = !empty($Result['result']) ? $Result['result'][0] : '';
         $Footer = !empty($Result['error'])  ? $DefaultErrorFooter : 'Have you activated your account yet? <a href="/login">Login</a>';
 
-        return self::buildResponse($Response, 'signin-result.php', ['Title' => $Title, 'Description' => $Description, 'Footer' => $Footer]);
+        return self::buildResponse($Response, 'generic-result.php', ['Title' => $Title, 'Description' => $Description, 'Footer' => $Footer]);
 
     }
 
@@ -77,18 +77,18 @@ class OperationController extends UiBase {
         $Data['Email'] = trim($Data['Email']);
 
         if(empty($Data['Email']))
-            return self::buildResponse($Response, 'login-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field is mandatory!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field is mandatory!', 'Footer' => $DefaultErrorFooter]);
 
         if(!filter_var($Data['Email'], FILTER_VALIDATE_EMAIL))
-            return self::buildResponse($Response, 'login-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field must contain a valid email address!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field must contain a valid email address!', 'Footer' => $DefaultErrorFooter]);
 
         if(empty($Data['Password']))
-            return self::buildResponse($Response, 'login-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The password field is mandatory!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The password field is mandatory!', 'Footer' => $DefaultErrorFooter]);
 
         $PasswordMinimumPasswordSecurityResult = Password::validateMinimumPasswordSecurity($Data['Password']);
 
         if(!empty($PasswordMinimumPasswordSecurityResult))
-            return self::buildResponse($Response, 'login-result.php', ['Title' => $DefaultErrorTitle, 'Description' => $PasswordMinimumPasswordSecurityResult[0], 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => $PasswordMinimumPasswordSecurityResult[0], 'Footer' => $DefaultErrorFooter]);
 
         $Result = APIRequestHelper::sendRequest($_SERVER['HTTP_USER_AGENT'], 'POST','/session',['Email' => $Data['Email'], 'Password' => $Data['Password']],["Content-type: application/json"]);
 
@@ -136,7 +136,7 @@ class OperationController extends UiBase {
 
         }
 
-        return self::buildResponse($Response, 'login-result.php', ['Title' => $Title, 'Description' => $Description, 'Footer' => $Footer, 'Redirect' => $Redirect]);
+        return self::buildResponse($Response, 'redirect.php', ['Title' => $Title, 'Description' => $Description, 'Footer' => $Footer, 'Redirect' => $Redirect]);
 
     }
 

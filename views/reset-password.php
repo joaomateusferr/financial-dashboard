@@ -85,37 +85,3 @@
 </style>
 
 <script src="/js/reset-password.js" defer></script>
-
-<script>
-
-    document.addEventListener('DOMContentLoaded', () => {
-
-        const Form = document.querySelector('.form-grid');
-        const AlertBox = document.getElementById('form-alert');
-
-        Form.addEventListener('submit', (Event) => {
-
-            const IsValid = ResetPassword.validateForm(Form, AlertBox);
-
-            if (!IsValid) {
-
-                Event.preventDefault();
-                return;
-
-            }
-
-        });
-
-    });
-
-    document.addEventListener('DOMContentLoaded', () => {
-
-        const Countdown = document.getElementById('reset-countdown');
-
-        if (Countdown) {
-            ResetPassword.startCountdown(Countdown);
-        }
-
-    });
-
-</script>

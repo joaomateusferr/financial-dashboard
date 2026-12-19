@@ -57,27 +57,3 @@ if(!empty($_SESSION['UserID'])){
 </section>
 
 <script src="/js/login.js" defer></script>
-
-<script>
-
-    document.addEventListener('DOMContentLoaded', () => {
-
-        const Form = document.querySelector('.form-grid');
-        const AlertBox = document.getElementById('form-alert');
-
-        Form.addEventListener('submit', (Event) => {
-
-            const IsValid = Login.validateForm(Form, AlertBox);
-
-            if (!IsValid) {
-
-                Event.preventDefault();
-                return;
-
-            }
-
-        });
-
-    });
-
-</script>

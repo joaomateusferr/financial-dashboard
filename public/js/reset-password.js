@@ -144,3 +144,29 @@ const ResetPassword = {
     }
 
 };
+
+document.addEventListener('DOMContentLoaded', () => {
+
+    const Form = document.querySelector('.form-grid');
+    const AlertBox = document.getElementById('form-alert');
+
+    Form.addEventListener('submit', (Event) => {
+
+        const IsValid = ResetPassword.validateForm(Form, AlertBox);
+
+        if (!IsValid) {
+
+            Event.preventDefault();
+            return;
+
+        }
+
+    });
+
+    const Countdown = document.getElementById('reset-countdown');
+
+    if (Countdown) {
+        ResetPassword.startCountdown(Countdown);
+    }
+
+});
