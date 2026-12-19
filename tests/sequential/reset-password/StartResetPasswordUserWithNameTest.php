@@ -6,7 +6,7 @@ use TestDependencies\HTTP\HTTPResponseTest;
 use TestDependencies\Email\MailCatcherHelper;
 use App\Constants\UsersConstants;
 
-final class StartResetPassworUserWithNameTest extends HTTPResponseTest {
+final class StartResetPasswordUserWithNameTest extends HTTPResponseTest {
 
     private static array $Message;
 
