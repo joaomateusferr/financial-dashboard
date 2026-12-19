@@ -23,6 +23,8 @@
             <file>tests/sequential/user/LogoutRegisteredUserTest.php</file>
             <file>tests/sequential/user/GetAlreadyRegisteredUserTest.php</file>
             <file>tests/sequential/reset-password/StartResetPasswordTest.php</file>
+            <file>tests/sequential/reset-password/ResetPasswordTest.php</file>
+            <file>tests/sequential/reset-password/StartResetPassworUserWithNameTest.php</file>
         </testsuite>
         <testsuite name="sequential-common-information-exchange-traded-assets">
             <file>tests/sequential/common-information/exchange-traded-assets/AddCommonInformationExchangeTradedAssetsNoAuthTest.php</file>
