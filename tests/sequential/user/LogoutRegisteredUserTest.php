@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+require dirname(__DIR__,3).'/config.php';
 
 use TestDependencies\HTTP\HTTPResponseTest;
 use App\Repositories\SessionRepository;
@@ -13,7 +13,7 @@ final class LogoutRegisteredUserTest extends HTTPResponseTest {
 
     public static function setUpBeforeClass(): void {
 
-        $TestEmail = 'joao.ferreira@gmail.com';
+        $TestEmail = 'joao.ferreira@'.$_SERVER['DOMAIN'];
 
         DatabaseHelper::connect('kernel', 'kernel');
         $UserDetails = UserRepository::retrieveUserDetailsByEmail($TestEmail, ['ID']);
