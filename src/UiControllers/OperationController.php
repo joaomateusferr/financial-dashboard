@@ -77,18 +77,18 @@ class OperationController extends UiBase {
         $Data['Email'] = trim($Data['Email']);
 
         if(empty($Data['Email']))
-            return self::buildResponse($Response, 'login-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field is mandatory!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field is mandatory!', 'Footer' => $DefaultErrorFooter]);
 
         if(!filter_var($Data['Email'], FILTER_VALIDATE_EMAIL))
-            return self::buildResponse($Response, 'login-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field must contain a valid email address!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The email field must contain a valid email address!', 'Footer' => $DefaultErrorFooter]);
 
         if(empty($Data['Password']))
-            return self::buildResponse($Response, 'login-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The password field is mandatory!', 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => 'The password field is mandatory!', 'Footer' => $DefaultErrorFooter]);
 
         $PasswordMinimumPasswordSecurityResult = Password::validateMinimumPasswordSecurity($Data['Password']);
 
         if(!empty($PasswordMinimumPasswordSecurityResult))
-            return self::buildResponse($Response, 'login-result.php', ['Title' => $DefaultErrorTitle, 'Description' => $PasswordMinimumPasswordSecurityResult[0], 'Footer' => $DefaultErrorFooter]);
+            return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => $PasswordMinimumPasswordSecurityResult[0], 'Footer' => $DefaultErrorFooter]);
 
         $Result = APIRequestHelper::sendRequest($_SERVER['HTTP_USER_AGENT'], 'POST','/session',['Email' => $Data['Email'], 'Password' => $Data['Password']],["Content-type: application/json"]);
 
@@ -136,7 +136,7 @@ class OperationController extends UiBase {
 
         }
 
-        return self::buildResponse($Response, 'login-result.php', ['Title' => $Title, 'Description' => $Description, 'Footer' => $Footer, 'Redirect' => $Redirect]);
+        return self::buildResponse($Response, 'redirect.php', ['Title' => $Title, 'Description' => $Description, 'Footer' => $Footer, 'Redirect' => $Redirect]);
 
     }
 
