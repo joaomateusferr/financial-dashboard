@@ -12,7 +12,7 @@ try {
 
     DatabaseHelper::connect('kernel', 'kernel');
 
-    $UserDetails = UserRepository::retrieveUserDetailsByEmail($DefaultRootCredentials['Email']);
+    $UserDetails = UserRepository::retrieveUserDetailsByEmail($DefaultRootCredentials['Email'],['Type']);
 
     if(empty($UserDetails)){
 
@@ -32,7 +32,7 @@ try {
 
     }
 
-    $UserDetails = UserRepository::retrieveUserDetailsByEmail($DefaultRootCredentials['Email']);
+    $UserDetails = UserRepository::retrieveUserDetailsByEmail($DefaultRootCredentials['Email'], ['ID']);
     $Result = UserRepository::changeUserType($UserDetails['ID'],'ADMIN');
 
     if(!$Result)

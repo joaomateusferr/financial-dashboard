@@ -43,7 +43,7 @@ class UserRepository {
 
     }
 
-    public static function retrieveUserDetailsByEmail(string $Email) : ?array {
+    public static function retrieveUserDetailsByEmail(string $Email, array $Fields = []) : ?array {
 
         try{
 
@@ -52,11 +52,16 @@ class UserRepository {
             if(empty($KernelConnection))
                 return null;
 
+            $FieldsString = '*';
+
+            if(!empty($Fields))
+                $FieldsString = implode(', ', $Fields);
+
             $UserDetails = [];
 
             $Filter = ['Email' => $Email];
 
-            $Sql = 'SELECT ID, Type, Name, Email, PasswordHash FROM users WHERE Email = :Email LIMIT 1';
+            $Sql = "SELECT $FieldsString FROM users WHERE Email = :Email";  
             $Stmt = $KernelConnection->prepare($Sql);
             $Result = $Stmt->execute($Filter);
 
@@ -170,12 +175,12 @@ class UserRepository {
     public static function retrieveUserDetailsBySID(string $SID) : bool | array  {
 
         $Session = SessionRepository::get($SID, ['UserID']);
-        $UserDetails = self::retrieveUserDetailsByID($Session['UserID'], ['ID', 'Name', 'Identifier', 'Email', 'Type', 'CustomerServerID']);
+        $UserDetails = self::retrieveUserDetailsByID((int) $Session['UserID'], ['ID', 'Name', 'Identifier', 'Email', 'Type', 'CustomerServerID']);
         return $UserDetails;
 
     }
 
-    public static function retrieveUserDetailsByID(string $ID, array $Fields = []) : ?array  {
+    public static function retrieveUserDetailsByID(int $ID, array $Fields = []) : ?array  {
 
         $FieldsString = '*';
 

@@ -26,7 +26,7 @@ class ResetPasswordController extends ApiBase {
 
         DatabaseHelper::connect('kernel', 'kernel');
 
-        $UserDetails = UserRepository::retrieveUserDetailsByEmail($Data['Email']);
+        $UserDetails = UserRepository::retrieveUserDetailsByEmail($Data['Email'], ['ID','Email','Name']);
 
         if(empty($UserDetails))
             return self::buildResponse($Response, ['Unable to fetch data!'], 500, true);
@@ -61,7 +61,7 @@ class ResetPasswordController extends ApiBase {
         if(empty($ResetPasswordDetails['UserID']))
             return self::buildResponse($Response, ['Unable to fetch token data!'], 500, true);
 
-        $UserDetails = UserRepository::retrieveUserDetailsByID($ResetPasswordDetails['UserID'], ['Email']);
+        $UserDetails = UserRepository::retrieveUserDetailsByID((int) $ResetPasswordDetails['UserID'], ['Email']);
 
         if(empty($UserDetails))
             return self::buildResponse($Response, ['Unable to fetch user data!'], 500, true);
@@ -112,7 +112,7 @@ class ResetPasswordController extends ApiBase {
 
         DatabaseHelper::connect('kernel', 'kernel');
 
-        $ResetPasswordDetails = ResetPasswordRequestRepository::get($Data['Token']);
+        $ResetPasswordDetails = ResetPasswordRequestRepository::get($Data['Token'], false);
 
         if(empty($ResetPasswordDetails))
             return self::buildResponse($Response, ['Unable to fetch token data!'], 500, true);
@@ -123,7 +123,7 @@ class ResetPasswordController extends ApiBase {
         if(!empty($ResetPasswordDetails["UsedAt"]))
             return self::buildResponse($Response, ["Reset password request has already been used!"], 400, true);
 
-        $UserDetails = UserRepository::retrieveUserDetailsByID($ResetPasswordDetails['UserID'], ['Email']);
+        $UserDetails = UserRepository::retrieveUserDetailsByID((int) $ResetPasswordDetails['UserID'], ['Email']);
 
         if($UserDetails['Email'] != $Data['Email'])
             return self::buildResponse($Response, ["The emails don't match!"], 400, true);
