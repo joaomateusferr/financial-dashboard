@@ -1,6 +1,6 @@
 <?php
 
-declare(strict_types=1);
+require dirname(__DIR__,3).'/config.php';
 
 use TestDependencies\HTTP\HTTPResponseTest;
 use TestDependencies\Email\MailCatcherHelper;
@@ -12,7 +12,7 @@ final class StartResetPasswordTest extends HTTPResponseTest {
 
     public static function setUpBeforeClass(): void {
 
-        $Email = UsersConstants::getDefaultRootData()['Email'];
+        $Email = 'joao.ferreira@'.$_SERVER['DOMAIN'];
 
         $MailCatcherHelper = new MailCatcherHelper();
         $MailCatcherHelper->clearMessages();
@@ -64,11 +64,11 @@ final class StartResetPasswordTest extends HTTPResponseTest {
 
     public function testVerifyMessageRecipients(): void {
 
-        $Email = UsersConstants::getDefaultRootData()['Email'];
+        $Email = 'joao.ferreira@'.$_SERVER['DOMAIN'];
         $this->assertFalse(empty(self::$Message['recipients']));
         $this->assertSame(self::$Message['recipients'][0], $Email);
         $this->assertFalse(empty(self::$Message['alias']['to'][$Email]));
-        $this->assertSame(self::$Message['alias']['to'][$Email], 'Root');
+        $this->assertSame(self::$Message['alias']['to'][$Email], 'User');
 
     }
 
