@@ -24,6 +24,10 @@
             <file>tests/sequential/user/GetAlreadyRegisteredUserTest.php</file>
             <file>tests/sequential/reset-password/StartResetPasswordTest.php</file>
             <file>tests/sequential/reset-password/GetResetPasswordTest.php</file>
+            <file>tests/sequential/reset-password/ResetPasswordInvalidEmailTest.php</file>
+            <file>tests/sequential/reset-password/ResetPasswordWrongEmailTest.php</file>
+            <file>tests/sequential/reset-password/ResetPasswordWrongTokenTest.php</file>
+            <file>tests/sequential/reset-password/ResetPasswordWrongPasswordConfirmationTest.php</file>
             <file>tests/sequential/reset-password/ResetPasswordTest.php</file>
             <file>tests/sequential/reset-password/GetUsedResetPasswordTest.php</file>
             <file>tests/sequential/reset-password/StartResetPasswordUserWithNameTest.php</file>
