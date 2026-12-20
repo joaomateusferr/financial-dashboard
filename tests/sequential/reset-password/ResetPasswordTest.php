@@ -5,10 +5,14 @@ require dirname(__DIR__,3).'/config.php';
 use App\Helpers\APIRequestHelper;
 use App\Helpers\DatabaseHelper;
 use App\Repositories\UserRepository;
+use App\Repositories\SessionRepository;
 use App\Repositories\ResetPasswordRequestRepository;
 use TestDependencies\HTTP\HTTPResponseTest;
 
 final class ResetPasswordTest extends HTTPResponseTest {
+
+    private static int $SessionsBefore;
+    private static int $SessionsAfter;
 
     public static function setUpBeforeClass(): void {
 
@@ -19,9 +23,9 @@ final class ResetPasswordTest extends HTTPResponseTest {
         $ResetPasswordRequest = ResetPasswordRequestRepository::get($Token);
         $UserDetails = UserRepository::retrieveUserDetailsByID((int) $ResetPasswordRequest['UserID'], ['Email']);
 
-        DatabaseHelper::disconnect('kernel');
-
+        //log in to test whether the session is cleared after changing the password
         APIRequestHelper::sendRequest('Testes', 'POST','/session',['Email' => $UserDetails['Email'], 'Password' => 'Test1401!'],["Content-type: application/json"]);
+        self::$SessionsBefore = count(SessionRepository::getSessionsFromUser(2,['ID']));
 
         $NewPassword = 'TestPassword1401!';
 
@@ -42,6 +46,9 @@ final class ResetPasswordTest extends HTTPResponseTest {
         self::$Response = curl_exec($Curl);
         self::$HttpCode = curl_getinfo($Curl, CURLINFO_HTTP_CODE);
 
+        self::$SessionsAfter = count(SessionRepository::getSessionsFromUser(2,['ID']));
+        DatabaseHelper::disconnect('kernel');
+
     }
 
     public function testResponseHttpCodeIs200(): void {
@@ -55,6 +62,18 @@ final class ResetPasswordTest extends HTTPResponseTest {
         $ResponseArray = json_decode(self::$Response,true);
         $this->assertFalse(isset($ResponseArray['error']));
         $this->assertSame($ResponseArray['result']['0'], 'Password reset successfully!');
+
+    }
+
+    public function testLoginBeforeResettingPassword(): void {
+
+        $this->assertSame(self::$SessionsBefore, 1);
+
+    }
+
+    public function testSessionsRemovedAfterPasswordReset(): void {
+
+        $this->assertSame(self::$SessionsAfter, 0);
 
     }
 
