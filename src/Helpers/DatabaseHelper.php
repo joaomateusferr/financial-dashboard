@@ -4,10 +4,11 @@ namespace App\Helpers;
 
 use \Exception;
 use App\Services\MariaDB;
+use App\Services\Log;
 
 class DatabaseHelper {
 
-    public static function connect(string $Server, ?string $Database = null) : bool {
+    public static function connect(string $Server, ?string $Database = null) : bool { 
 
         if(empty($Database))
             return false;
@@ -18,7 +19,7 @@ class DatabaseHelper {
 
         } catch (Exception $Exception) {
 
-            //add logs here
+            Log::add('ALERT',"database-helper-connect", $Exception->getMessage());
             return false;
 
         }
