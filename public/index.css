@@ -287,6 +287,21 @@ body {
     background: var(--primary-hover);
 }
 
+.time-range-active,
+.time-range-active:hover,
+.time-range-active:focus,
+.time-range-active:active {
+    --bs-btn-active-bg: var(--primary);
+    --bs-btn-active-border-color: var(--primary);
+    --bs-btn-active-color: #fff;
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #fff;
+    box-shadow: none;
+    outline: none;
+    transition: 0.2s;
+}
+
 .form-grid button[type="submit"]:disabled {
     background: color-mix(in srgb, var(--border-color) 65%, var(--sidebar-bg));
     border-color: var(--border-color);
