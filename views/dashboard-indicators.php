@@ -1,19 +1,16 @@
 <?php
 
-    $TimeRange = $_GET['TimeRange'] ?? 'day';
-    $TimeRanges = ['day','week','month','year'];
-
-    if(!in_array($TimeRange, $TimeRanges))
-        $TimeRange = 'day';
-
-    function renderIndicatorBadge(string $indicatorType, string $indicatorName): array {
-
+    function renderIndicatorBadge(string $indicatorType, string $indicatorName): array
+    {
         $hash = crc32($indicatorType . '|' . $indicatorName);
         $isGain = ($hash % 2) === 0;
         $percentage = number_format((($hash % 1250) / 100) + 0.5, 2, ',', '.');
 
-        return ['class' => $isGain ? 'text-bg-success' : 'text-bg-danger', 'icon' => $isGain ? '▲' : '▼', 'label' => ($isGain ? '+' : '-') . $percentage . '%'];
-
+        return [
+            'class' => $isGain ? 'text-bg-success' : 'text-bg-danger',
+            'icon' => $isGain ? '▲' : '▼',
+            'label' => ($isGain ? '+' : '-') . $percentage . '%',
+        ];
     }
 
     $Indicators = [
@@ -38,23 +35,6 @@
 ?>
 
 <section class="container-fluid py-4">
-
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-
-        <h1 class="h4 mb-0">Indicadores</h1>
-
-        <div class="btn-group" role="group" aria-label="Período dos indicadores">
-
-            <?php foreach ($TimeRanges as $TimeRangeValue) {
-
-                $IsTimeRangeSelected = $TimeRange == $TimeRangeValue;?>
-                <button type="button" class="btn <?php echo $IsTimeRangeSelected ? 'btn-primary time-range-active' : 'btn-secondary'; ?> time-range-button" data-time-range="<?php echo htmlspecialchars($TimeRangeValue, ENT_QUOTES, 'UTF-8'); ?>" aria-pressed="<?php echo $IsTimeRangeSelected ? 'true' : 'false'; ?>"><?php echo htmlspecialchars(ucfirst($TimeRangeValue), ENT_QUOTES, 'UTF-8'); ?></button>
-
-            <?php } ?>
-
-        </div>
-
-    </div>
 
     <div class="row g-4">
 
@@ -101,5 +81,3 @@
     </div>
 
 </section>
-
-<script src="/js/dashboard-indicators.js" defer></script>
