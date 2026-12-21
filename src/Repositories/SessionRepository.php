@@ -118,17 +118,19 @@ class SessionRepository {
 
     }
 
-    public static function set(int $UserID, string $UserAgent) : array {
+    public static function set(int $UserID, string $UserAgent, bool $Remember) : array {
 
         try{
 
             $Result = [];
 
+            $SessionDuration = $Remember ? SessionHelper::getRememberDuration() : SessionHelper::getStandardDuration();
+
             $Session = [
                 'Token' => SessionHelper::generateToken(),
                 'UserID' => $UserID,
                 'UserAgent' => $UserAgent,
-                'ExpiresAt' => time() + SessionHelper::getStandardDuration()
+                'ExpiresAt' => time() + $SessionDuration
             ];
 
             $KernelConnection = new MariaDB('kernel', 'kernel');

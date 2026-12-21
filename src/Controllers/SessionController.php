@@ -25,6 +25,8 @@ class SessionController extends ApiBase {
         if(!isset($Data['Password']))
             return self::buildResponse($Response, ['Password field is mandatory!'], 400, true);
 
+        $Data['Remember'] = isset($Data['Remember']) ? (bool) $Data['Remember'] : false;
+
         DatabaseHelper::connect('kernel', 'kernel');
 
         $UserDetails = UserRepository::retrieveUserDetailsByEmail($Data['Email'], ['ID','PasswordHash']);
@@ -41,7 +43,7 @@ class SessionController extends ApiBase {
         if(empty($_SERVER['HTTP_USER_AGENT']))
             $_SERVER['HTTP_USER_AGENT'] = 'unknown';
 
-        $Session = SessionRepository::set($UserDetails['ID'], $_SERVER['HTTP_USER_AGENT']);
+        $Session = SessionRepository::set($UserDetails['ID'], $_SERVER['HTTP_USER_AGENT'], $Data['Remember']);
 
         DatabaseHelper::disconnect('kernel');
 

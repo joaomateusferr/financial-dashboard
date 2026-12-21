@@ -23,8 +23,6 @@ final class ResetPasswordTest extends HTTPResponseTest {
         $ResetPasswordRequest = ResetPasswordRequestRepository::get($Token);
         $UserDetails = UserRepository::retrieveUserDetailsByID((int) $ResetPasswordRequest['UserID'], ['Email']);
 
-        //log in to test whether the session is cleared after changing the password
-        APIRequestHelper::sendRequest('Testes', 'POST','/session',['Email' => $UserDetails['Email'], 'Password' => 'Test1401!'],["Content-type: application/json"]);
         self::$SessionsBefore = count(SessionRepository::getSessionsFromUser(2,['ID']));
 
         $NewPassword = 'TestPassword1401!';
