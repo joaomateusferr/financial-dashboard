@@ -18,7 +18,7 @@
 
         <div class="search-area">
 
-            <input type="text" class="form-control" placeholder="Pesquisar">
+            <input type="text" class="form-control" placeholder="Pesquisar" id="dashboard-search">
 
         </div>
 
@@ -58,6 +58,8 @@
     </div>
 
 </aside>
+
+<script src="/js/dashboard.js" defer></script>
 
 <main class="main">
 

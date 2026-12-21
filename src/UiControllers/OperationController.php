@@ -71,9 +71,7 @@ class OperationController extends UiBase {
         $DefaultErrorTitle = 'Error!';
         $DefaultErrorFooter = 'Do you want to try again? <a href="/login">Login</a>';
 
-        if(isset($Data['Remember']))
-            $Data['Remember'] = (bool) $Data['Remember'];
-
+        $Data['Remember'] = isset($Data['Remember']) ? (bool) $Data['Remember'] : false;
         $Data['Email'] = trim($Data['Email']);
 
         if(empty($Data['Email']))
@@ -90,7 +88,7 @@ class OperationController extends UiBase {
         if(!empty($PasswordMinimumPasswordSecurityResult))
             return self::buildResponse($Response, 'generic-result.php', ['Title' => $DefaultErrorTitle, 'Description' => $PasswordMinimumPasswordSecurityResult[0], 'Footer' => $DefaultErrorFooter]);
 
-        $Result = APIRequestHelper::sendRequest($_SERVER['HTTP_USER_AGENT'], 'POST','/session',['Email' => $Data['Email'], 'Password' => $Data['Password']],["Content-type: application/json"]);
+        $Result = APIRequestHelper::sendRequest($_SERVER['HTTP_USER_AGENT'], 'POST','/session',['Email' => $Data['Email'], 'Password' => $Data['Password'], 'Remember' => $Data['Remember']],["Content-type: application/json"]);
 
         if($Result === false)
             $Result = ['error' => true, 'result' => ['Request issue!']];

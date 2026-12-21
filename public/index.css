@@ -82,6 +82,16 @@ body {
     padding: 0 15px 15px;
 }
 
+.search-area .form-control:hover,
+.search-area .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+
+.search-area .form-control:focus {
+    outline: none;
+}
+
 .options-list {
     flex: 1;
     overflow-y: auto;
