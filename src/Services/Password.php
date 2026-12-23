@@ -1,5 +1,8 @@
 <?php
+
 namespace App\Services;
+
+use \Random\Randomizer;
 
 class Password {
 
@@ -29,6 +32,38 @@ class Password {
             $Result[] = 'The password must contain at least one special character!';
 
         return $Result;
+
+    }
+
+    public static function generateRandomPassword(int $Size): ?string {
+
+        if($Size < 8)
+            return null;
+
+        $Randomizer = new Randomizer();
+
+        $Lowercase = implode('', range('a', 'z'));
+        $Uppercase = implode('', range('A', 'Z'));
+        $Numbers = implode('', range('0', '9'));
+        $Special = '[]().!@?#,/;+';
+        $All = $Uppercase . $Lowercase . $Numbers . $Special;
+
+        $AllSize = $Size -3;
+
+        $Password = [
+            $Randomizer->getBytesFromString($Uppercase, 1),
+            $Randomizer->getBytesFromString($Numbers, 1),
+            $Randomizer->getBytesFromString($Special, 1),
+            $Randomizer->getBytesFromString($All, $AllSize)
+        ];
+
+        $Password = implode('', $Randomizer->shuffleArray(str_split(implode('', $Password))));
+
+
+        if(!empty(self::validateMinimumPasswordSecurity($Password)))
+            return null;
+
+        return  $Password;
 
     }
 
