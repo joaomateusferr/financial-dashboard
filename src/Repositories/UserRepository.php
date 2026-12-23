@@ -4,6 +4,7 @@ namespace App\Repositories;
 
 use \Exception;
 use App\Services\Log;
+use App\Services\Random;
 use App\Services\Password;
 use App\Repositories\SessionRepository;
 use App\Constants\ServersConstants;
@@ -18,6 +19,7 @@ class UserRepository {
             'Email' => $Email,
             'PasswordHash' => Password::generatePasswordHash($Password),
             'Type' => UsersConstants::getDefaultType(),
+            'ActivationToken' => Random::generateToken(),
             'CreatedAt' => time(),
             'CustomerServerID' => ServersConstants::getCurrentCustomerServerID(),
         ];
@@ -29,7 +31,7 @@ class UserRepository {
             if(empty($KernelConnection))
                 return false;
 
-            $Sql = 'INSERT INTO users (Email, PasswordHash, Type, CreatedAt, CustomerServerID) VALUES (:Email, :PasswordHash, :Type, :CreatedAt, :CustomerServerID)';
+            $Sql = 'INSERT INTO users (Email, PasswordHash, Type, ActivationToken, CreatedAt, CustomerServerID) VALUES (:Email, :PasswordHash, :Type, :ActivationToken, :CreatedAt, :CustomerServerID)';
             $Stmt = $KernelConnection->prepare($Sql);
             $Result = $Stmt->execute($User);
             return true;
