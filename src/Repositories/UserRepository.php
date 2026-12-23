@@ -251,4 +251,34 @@ class UserRepository {
 
     }
 
+    public static function activate(int $ID) : ?bool {
+
+        try{
+
+            $KernelConnection = DatabaseHelper::getConnection('kernel');
+
+            if(empty($KernelConnection))
+                return false;
+
+            $Sql = 'UPDATE users SET ActivationToken = :ActivationToken, UpdatedAt = :UpdatedAt WHERE ID = :ID';
+            $Stmt = $KernelConnection->prepare($Sql);
+            $Stmt->bindValue(':ActivationToken', null);
+            $Stmt->bindValue(':UpdatedAt', time());
+            $Stmt->bindValue(':ID', $ID);
+            $Result = $Stmt->execute();
+
+            if($Result)
+                return true;
+
+        }catch (Exception $Exception){
+
+            Log::add('ALERT','activate-user', $Exception->getMessage());
+            return null;
+
+        }
+
+        return false;
+
+    }
+
 }
