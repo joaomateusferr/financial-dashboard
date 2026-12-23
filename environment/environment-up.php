@@ -3,6 +3,7 @@
 require __DIR__ . '/../vendor/autoload.php';
 
 use Composer\Autoload\ClassLoader;
+use App\Services\Password;
 
 $Mode = isset($argv[1]) ? $argv[1] : 'CI';
 
@@ -19,15 +20,11 @@ $EnvPath = $ProjectRoot.'/.env';
 if(file_exists($EnvPath))
     unlink($EnvPath);
 
-$Output = [];
-$ResultCode = 0;
+$DatabasePassword = Password::generateRandomPassword(30);
 
-exec("openssl rand -base64 45 | tr -dc 'A-Za-z0-9-().!@?#,/;+' | head -c30", $Output, $ResultCode); //Creating a cryptographically strong random password
-
-if(!empty($ResultCode) || !isset($Output[0]))
+if(empty($DatabasePassword))
     exit(2);    //Unable to generate database password
 
-$DatabasePassword = trim($Output[0]);
 $DatabaseUser = 'root';
 
 $Output = [];
@@ -42,6 +39,11 @@ $DatabaseHost = empty($Output[0]) ? $DatabaseNetworkAlias : trim($Output[0]);
 $DatabasePort = 3306;
 
 $Domain = '';
+
+$RootUserPassword = Password::generateRandomPassword(30);
+
+if(empty($RootUserPassword))
+    exit(4);    //Unable to generate root password
 
 $EmailServiceHost = '';
 $EmailServicePort = '';
@@ -64,7 +66,7 @@ if($Mode != 'PROD'){
     exec("docker run --name mailcatcher -d -p $MailCatcherApiPort:$MailCatcherApiPort -p $EmailServicePort:$EmailServicePort sj26/mailcatcher", $Output, $ResultCode);
 
     if(!empty($ResultCode))
-        exit(4);    //Unable to run mailcatcher container
+        exit(5);    //Unable to run mailcatcher container
 
 }
 
@@ -74,15 +76,15 @@ $ResultCode = 0;
 exec("docker network create $DatabaseNetwork", $Output, $ResultCode);
 
 if(!empty($ResultCode))
-    exit(5);    //Unable to create database network
+    exit(6);    //Unable to create database network
 
 $Output = [];
 $ResultCode = 0;
 
-exec("docker run --name mariadb -d --network $DatabaseNetwork --network-alias $DatabaseNetworkAlias -e MYSQL_ROOT_PASSWORD=$DatabasePassword -e MYSQL_DATABASE=system -p 3306:3306 mariadb:latest", $Output, $ResultCode);
+exec("docker run --name mariadb -d --network $DatabaseNetwork --network-alias $DatabaseNetworkAlias -e MYSQL_ROOT_PASSWORD='$DatabasePassword' -e MYSQL_DATABASE=system -p 3306:3306 mariadb:latest", $Output, $ResultCode);
 
 if(!empty($ResultCode))
-    exit(6);    //Unable to run mariadb container
+    exit(7);    //Unable to run mariadb container
 
 if($Mode != 'CI'){
 
@@ -92,7 +94,7 @@ if($Mode != 'CI'){
     exec("docker run --name phpmyadmin -d --network $DatabaseNetwork -p 8080:80 -e PMA_HOST=$DatabaseNetworkAlias -e PMA_PORT=3306 phpmyadmin:latest", $Output, $ResultCode);
 
     if(!empty($ResultCode))
-        exit(7);    //Unable to run phpmyadmin container
+        exit(8);    //Unable to run phpmyadmin container
 
 }
 
@@ -119,12 +121,13 @@ $ResultCode = 0;
 exec("openssl rand -base64 45 | tr -dc 'A-Za-z0-9-().!@?#,/;+' | head -c32", $Output, $ResultCode); //Creating a cryptographically strong random key
 
 if(!empty($ResultCode) || !isset($Output[0]))
-    exit(8);    //Unable to generate random key
+    exit(9);    //Unable to generate random key
 
 $JwtKey = trim($Output[0]);
 
 $EnvVariables = [
     'DOMAIN' => $Domain,
+    'ROOT_USER_PASSWORD' => $RootUserPassword,
     'KERNEL_DB_HOST' => $DatabaseHost,
     'KERNEL_DB_PORT' => $DatabasePort,
     'COMMON_INFORMATION_DB_HOST' => $DatabaseHost,

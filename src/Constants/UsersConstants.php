@@ -6,7 +6,7 @@ class UsersConstants {
 
     private const DefaultType = 'STANDARD';
     private const SupportedTypes = ['STANDARD','ADMIN'];
-    private const DefaultRootData = ['Email' => 'root@admin.root','Password' => 'RootPassword!', 'Name' => 'Root', 'Identifier' => 'root'];
+    private const DefaultRootData = ['Name' => 'Root', 'Identifier' => 'root'];
 
     public static function getDefaultType() {
 
@@ -22,7 +22,11 @@ class UsersConstants {
 
     public static function getDefaultRootData() : array {
 
-        return self::DefaultRootData;
+        $RootData = self::DefaultRootData;
+        $RootData['Email'] = 'root@'.$_SERVER['DOMAIN'];
+        $RootData['Password'] = $_SERVER['ROOT_USER_PASSWORD'];
+
+        return $RootData;
 
     }
 
