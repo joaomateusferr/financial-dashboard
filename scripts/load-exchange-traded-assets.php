@@ -3,10 +3,9 @@
 require_once dirname(__DIR__).'/config.php';
 
 use App\Helpers\APIRequestHelper;
+use App\Constants\UsersConstants;
 
-$User = isset($argv[1]) ? $argv[1] : exit;
-$Password = isset($argv[2]) ? $argv[2] : exit;
-$TemplatePath = isset($argv[3]) ? $argv[3] : exit;
+$TemplatePath = isset($argv[1]) ? $argv[1] : exit;
 
 if (!file_exists($TemplatePath))
     exit;
@@ -108,7 +107,8 @@ unset($AssetTypesDetails);
 unset($AssetQualificationsDetails);
 unset($ExchangesDetails);
 
-$Cookie = login($User, $Password);
+$DefaultRootData = UsersConstants::getDefaultRootData();
+$Cookie = login($DefaultRootData['Email'], $DefaultRootData['Password']);
 
 if(empty($Cookie))
     exit("Login issue!\n");
@@ -116,8 +116,6 @@ if(empty($Cookie))
 echo "Logged in successfully!\n";
 
 $Chunks = array_chunk($AssetsToAdd, $ApiLimits['common-information-exchange-traded-assets-post']);
-
-$Response = ['Failure' => [], 'Success' => []];
 
 echo "Loading assets...\n";
 
@@ -133,8 +131,11 @@ foreach($Chunks as $Chunk){
     if(empty($Result))
         continue;
 
-    $Response['Failure'] = array_merge($Response['Failure'], $Result['Failure']);
-    $Response['Success'] = array_merge($Response['Success'], $Result['Success']);
+    foreach($Result['Success'] as $Success)
+        echo "$Success - Success\n";
+
+    foreach($Result['Failure'] as $Failure)
+        echo "$Failure - Failure\n";
 
 }
 
@@ -144,30 +145,6 @@ if(empty($Result))
     exit("Logout issue!\n");
 
 echo "Logout successfully!\n";
-
-if(!empty($Response['Success'])){
-
-    echo "Success:\n";
-
-    foreach($Response['Success'] as $Success){
-
-        echo "$Success\n";
-
-    }
-
-}
-
-if(!empty($Response['Failure'])){
-
-    echo "Failure:\n";
-
-    foreach($Response['Failure'] as $Failure){
-
-        echo "$Failure\n";
-
-    }
-
-}
 
 function getApiLimits() : ?array {
 
