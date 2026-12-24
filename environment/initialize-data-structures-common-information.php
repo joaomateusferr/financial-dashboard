@@ -14,7 +14,9 @@ try{
         "CREATE TABLE financial_institutions (
             ID SERIAL PRIMARY KEY,
             Name VARCHAR(255) NOT NULL UNIQUE,
-            Alias VARCHAR(255) DEFAULT NULL
+            Alias VARCHAR(255) DEFAULT NULL,
+            CreatedAt INT UNSIGNED NOT NULL DEFAULT (UNIX_TIMESTAMP(),
+            UpdatedAt INT UNSIGNED NULL
         )",
         "CREATE TABLE currencys (
             IsoCode CHAR(3) NOT NULL PRIMARY KEY,

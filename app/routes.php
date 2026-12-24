@@ -14,6 +14,7 @@ use App\Controllers\ExchangeTradedAssetsController;
 use App\Controllers\AssetQualificationController;
 use App\Controllers\AssetTypeController;
 use App\Controllers\ExchangeController;
+use App\Controllers\FinancialInstitutionsController;
 use App\Middlewares\AuthMiddleware;
 
 return function (App $App) {
@@ -55,5 +56,6 @@ return function (App $App) {
     $App->get('/api/common-information/asset-qualification', [AssetQualificationController::class, 'get']);
     $App->get('/api/common-information/asset-type', [AssetTypeController::class, 'get']);
     $App->get('/api/common-information/exchange', [ExchangeController::class, 'get']);
+    $App->post('/api/common-information/financial-institutions', [FinancialInstitutionsController::class, 'create'])->add(new AuthMiddleware());
 
 };
