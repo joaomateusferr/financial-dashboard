@@ -138,6 +138,13 @@
         "IsoCode": "BRL"
     },
     {
+        "Ticker": "CPFE",
+        "Qualification": 3,
+        "Exchange": "B3",
+        "Type": "ACAO",
+        "IsoCode": "BRL"
+    },
+    {
         "Ticker": "WEGE",
         "Qualification": 3,
         "Exchange": "B3",
