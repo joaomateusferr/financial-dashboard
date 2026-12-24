@@ -1,7 +1,8 @@
 <?php
 
-$GLOBALS["BaseURL"] = 'http://localhost:8888/api/';
-$GLOBALS["Issue"] = [];
+require_once dirname(__DIR__).'/config.php';
+
+use App\Helpers\APIRequestHelper;
 
 $User = isset($argv[1]) ? $argv[1] : exit;
 $Password = isset($argv[2]) ? $argv[2] : exit;
@@ -46,29 +47,29 @@ $Exchanges = array_keys($Exchanges);
 
 $ApiLimits = getApiLimits();
 
-if(empty($ApiLimits) && !empty($GLOBALS["Issue"]))
-    exit(var_export($GLOBALS["Issue"])."\nApi limits issue!\n");
+if(empty($ApiLimits))
+    exit("Api limits issue!\n");
 
 $AssetQualificationsDetails = getAssetQualificationsDetails($AssetQualifications);
 
-if(empty($AssetQualificationsDetails) && !empty($GLOBALS["Issue"]))
-    exit(var_export($GLOBALS["Issue"])."\nAsset qualifications details issue!\n");
+if(empty($AssetQualificationsDetails))
+    exit("Asset qualifications details issue!\n");
 
 if(empty($AssetQualificationsDetails))
     exit("Asset qualifications details is empty!\n");
 
 $AssetTypesDetails = getAssetTypesDetails($AssetTypes);
 
-if(empty($AssetTypesDetails) && !empty($GLOBALS["Issue"]))
-    exit(var_export($GLOBALS["Issue"])."\nAsset types details issue!\n");
+if(empty($AssetTypesDetails))
+    exit("Asset types details issue!\n");
 
 if(empty($AssetTypesDetails))
     exit("Asset types details is empty!\n");
 
 $ExchangesDetails = getExchangesDetails($Exchanges);
 
-if(empty($ExchangesDetails) && !empty($GLOBALS["Issue"]))
-    exit(var_export($GLOBALS["Issue"])."\nExchanges details issue!\n");
+if(empty($ExchangesDetails))
+    exit("Exchanges details issue!\n");
 
 if(empty($ExchangesDetails))
     exit("Exchanges details is empty!\n");
@@ -122,13 +123,11 @@ echo "Loading assets...\n";
 
 foreach($Chunks as $Chunk){
 
-    $Options = [ 'http' => ['header'  => "Content-type: application/json\r\nCookie: $Cookie\r\n",'method'  => 'POST', 'content' => json_encode($Chunk)]];
-    $Result = @file_get_contents($GLOBALS["BaseURL"].'common-information/exchange-traded-assets', false, stream_context_create($Options));
+    $Result = APIRequestHelper::sendRequest('script', 'POST', '/common-information/exchange-traded-assets', $Chunk, ["Content-type: application/json", "Cookie: $Cookie"]);
 
     if(empty($Result))
         continue;
 
-    $Result = json_decode($Result, true);
     $Result = $Result['result'];
 
     if(empty($Result))
@@ -172,15 +171,11 @@ if(!empty($Response['Failure'])){
 
 function getApiLimits() : ?array {
 
-    $Options = [ 'http' => ['method'  => 'GET']];
-    $ApiLimits = @file_get_contents($GLOBALS["BaseURL"].'limits', false, stream_context_create($Options));
+    $ApiLimits = APIRequestHelper::sendRequest('script', 'GET', '/limits');
 
-    if(empty($ApiLimits)){
-        $GLOBALS["Issue"] = $http_response_header;
+    if(empty($ApiLimits))
         return null;
-    }
 
-    $ApiLimits = json_decode($ApiLimits,true);
     $ApiLimits = $ApiLimits['result'];
 
     return $ApiLimits;
@@ -189,15 +184,11 @@ function getApiLimits() : ?array {
 
 function getAssetQualificationsDetails(array $AssetQualifications) : ?array {
 
-    $Options = [ 'http' => ['header'  => "Content-type: application/json",'method'  => 'GET', 'content' => json_encode($AssetQualifications)]];
-    $AssetQualificationsDetails = @file_get_contents($GLOBALS["BaseURL"].'common-information/asset-qualification', false, stream_context_create($Options));
+    $AssetQualificationsDetails = APIRequestHelper::sendRequest('script', 'GET', '/common-information/asset-qualification', $AssetQualifications, ["Content-type: application/json"]);
 
-    if(empty($AssetQualificationsDetails)){
-        $GLOBALS["Issue"] = $http_response_header;
+    if(empty($AssetQualificationsDetails))
         return null;
-    }
 
-    $AssetQualificationsDetails = json_decode($AssetQualificationsDetails,true);
     $AssetQualificationsDetails = $AssetQualificationsDetails['result'];
 
     return $AssetQualificationsDetails;
@@ -206,15 +197,11 @@ function getAssetQualificationsDetails(array $AssetQualifications) : ?array {
 
 function getAssetTypesDetails(array $AssetTypes) : ?array {
 
-    $Options = [ 'http' => ['header'  => "Content-type: application/json",'method'  => 'GET', 'content' => json_encode($AssetTypes)]];
-    $AssetTypesDetails = @file_get_contents($GLOBALS["BaseURL"].'common-information/asset-type', false, stream_context_create($Options));
+    $AssetTypesDetails = APIRequestHelper::sendRequest('script', 'GET', '/common-information/asset-type', $AssetTypes, ["Content-type: application/json"]);
 
-    if(empty($AssetTypesDetails)){
-        $GLOBALS["Issue"] = $http_response_header;
+    if(empty($AssetTypesDetails))
         return null;
-    }
 
-    $AssetTypesDetails = json_decode($AssetTypesDetails,true);
     $AssetTypesDetails = $AssetTypesDetails['result'];
 
     return $AssetTypesDetails;
@@ -223,15 +210,11 @@ function getAssetTypesDetails(array $AssetTypes) : ?array {
 
 function getExchangesDetails(array $Exchanges) : ?array {
 
-    $Options = [ 'http' => ['header'  => "Content-type: application/json",'method'  => 'GET', 'content' => json_encode($Exchanges)]];
-    $ExchangesDetails = @file_get_contents($GLOBALS["BaseURL"].'common-information/exchange', false, stream_context_create($Options));
+    $ExchangesDetails = APIRequestHelper::sendRequest('script', 'GET', '/common-information/exchange', $Exchanges, ["Content-type: application/json"]);
 
-    if(empty($ExchangesDetails)){
-        $GLOBALS["Issue"] = $http_response_header;
+    if(empty($ExchangesDetails))
         return null;
-    }
 
-    $ExchangesDetails = json_decode($ExchangesDetails,true);
     $ExchangesDetails = $ExchangesDetails['result'];
 
     return $ExchangesDetails;
@@ -240,33 +223,21 @@ function getExchangesDetails(array $Exchanges) : ?array {
 
 function login(string $User, string $Password) : ?string {
 
-    $Cookie = null;
-    $Options = [ 'http' => ['user_agent' => 'script','header'  => "Content-type: application/json",'method'  => 'POST', 'content' => json_encode(['Email' => $User, 'Password' => $Password])]];
-    $Result = @file_get_contents($GLOBALS["BaseURL"].'session', false, stream_context_create($Options));
+    $Result = APIRequestHelper::sendRequest('script', 'POST', '/session', ['Email' => $User, 'Password' => $Password], ["Content-type: application/json"]);
 
-    if(!empty($Result)){
+    if(!empty($Result['Headers']['Set-Cookie'])){
 
-        foreach($http_response_header as $ResponseHeaderLine){
-
-            if (preg_match('/^Set-Cookie:\s*([^;]+)/i', $ResponseHeaderLine, $Matches)) {
-
-                $Cookie = $Matches[1];
-                break;
-
-            }
-
-        }
+        $Cookie = explode(';', $Result['Headers']['Set-Cookie'], 2)[0];
 
     }
 
-    return $Cookie;
+    return $Cookie ?? null;
 
 }
 
 function logout(string $Cookie) : bool {
 
-    $Options = [ 'http' => ['header'  => "Cookie: $Cookie\r\n",'method'  => 'DELETE']];
-    $Result = @file_get_contents($GLOBALS["BaseURL"].'session', false, stream_context_create($Options));
+    $Result = APIRequestHelper::sendRequest('script', 'DELETE', '/session', [], ["Cookie: $Cookie"]);
 
     if(!empty($Result))
         return true;
