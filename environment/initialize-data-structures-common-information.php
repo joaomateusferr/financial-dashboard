@@ -14,10 +14,10 @@ try{
         "CREATE TABLE financial_institutions (
             ID SERIAL PRIMARY KEY,
             Name VARCHAR(255) NOT NULL UNIQUE,
-            Alias VARCHAR(255) DEFAULT NULL,
-            CreatedAt INT UNSIGNED NOT NULL DEFAULT (UNIX_TIMESTAMP(),
-            UpdatedAt INT UNSIGNED NULL
+            CreatedAt INT UNSIGNED NOT NULL DEFAULT (UNIX_TIMESTAMP()),
+            UpdatedAt INT UNSIGNED DEFAULT NULL
         )",
+        "CREATE FULLTEXT INDEX IDX_Name_fullText ON financial_institutions (Name);",
         "CREATE TABLE currencys (
             IsoCode CHAR(3) NOT NULL PRIMARY KEY,
             Name VARCHAR(100) NOT NULL,
