@@ -161,6 +161,8 @@ $EnvResult = file_put_contents($EnvPath, $EnvContent);
 if(empty($EnvResult))
     exit(9); //Unable to load credentials
 
+sleep(1);
+
 function testDatabase(array $Options) : ?int {
 
     $PDOOptions = [
