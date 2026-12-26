@@ -51,12 +51,10 @@ try{
 
     }
 
+    $KernelConnection->close();
+
 } catch (Exception $Exception) {
 
     echo $Exception->getMessage()."\n";
-
-} finally {
-
-    $KernelConnection->close();
 
 }
