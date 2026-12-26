@@ -8,6 +8,7 @@ use App\Services\ApiBase;
 use App\Repositories\SessionRepository;
 use App\Repositories\FinancialInstitutionsRepository;
 use App\Helpers\DatabaseHelper;
+use App\Constants\ApiLimitsConstants;
 
 class FinancialInstitutionsController extends ApiBase {
 
@@ -26,12 +27,9 @@ class FinancialInstitutionsController extends ApiBase {
         if(!isset($Data['Name']))
             return self::buildResponse($Response, ["Name is required!"], 400, true);
 
-        if(!isset($Data['Alias']))
-            return self::buildResponse($Response, ["Alias is required!"], 400, true);
-
         DatabaseHelper::connect('common-information', 'common_information');
 
-        $Result = FinancialInstitutionsRepository::create($Data['Name'], $Data['Alias']);
+        $Result = FinancialInstitutionsRepository::create($Data['Name']);
 
         if(empty($Result))
             return self::buildResponse($Response, ['Unable to create financial institution!'], 500, true);
@@ -39,6 +37,33 @@ class FinancialInstitutionsController extends ApiBase {
         DatabaseHelper::disconnect('common-information');
 
         return self::buildResponse($Response, ['Financial institution created!']);
+
+    }
+
+    public function get(Request $Request, Response $Response) {
+
+        $Data = self::formatBody($Request->getBody()->getContents());
+
+        if(!isset($Data['Filter']))
+            return self::buildResponse($Response, ["At least one filter is required!"], 400, true);
+
+        if (!is_array($Data['Filter']) || !array_all($Data['Filter'], fn($Value) => is_string($Value)))
+            return self::buildResponse($Response, ["The filter must be an array of strings!"], 400, true);
+
+        if(count($Data['Filter']) > ApiLimitsConstants::getFinancialInstitutionsGet())
+            return self::buildResponse($Response, ['Financial institutions limit per request is '.ApiLimitsConstants::getFinancialInstitutionsGet().'!'], 400, true);
+
+        DatabaseHelper::connect('common-information', 'common_information');
+
+        $Result = FinancialInstitutionsRepository::getByName($Data['Filter'], ['ID','Name']);
+
+        if(empty($Result))
+            return self::buildResponse($Response, ['Unable to get financial institution!'], 500, true);
+
+        DatabaseHelper::disconnect('common-information');
+
+        return self::buildResponse($Response, $Result);
+
 
     }
 
