@@ -32,14 +32,38 @@ try{
 
     }
 
+    $CustomerConnection = new MariaDB('customers-server-1');
+
+    $Sql = "SELECT SCHEMA_NAME AS Customers FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME LIKE 'c\_%'";
+    $Stmt = $CustomerConnection->prepare($Sql);
+    $Result = $Stmt->execute();
+
+    $Customers = [];
+
+    if($Result && $Stmt->rowCount() > 0){
+
+        while($Row = $Stmt->fetch()){
+
+            $Customers[] = $Row['Customers'];
+
+        }
+
+    }
+
+    foreach($Customers as $Customer){
+
+        $Sql = "DROP DATABASE $Customer";
+        $Stmt = $CustomerConnection->prepare($Sql);
+        $Result = $Stmt->execute();
+
+    }
+
+    $KernelConnection->close();
+    $CommonInformationConnection->close();
+    $CustomerConnection->close();
 
 } catch (Exception $Exception) {
 
     echo $Exception->getMessage()."\n";
-
-} finally {
-
-    $KernelConnection->close();
-    $CommonInformationConnection->close();
 
 }

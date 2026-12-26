@@ -7,6 +7,34 @@
         "IsoCode": "BRL"
     },
     {
+        "Ticker": "DEVA",
+        "Qualification": 11,
+        "Exchange": "B3",
+        "Type": "FII",
+        "IsoCode": "BRL"
+    },
+    {
+        "Ticker": "IRDM",
+        "Qualification": 11,
+        "Exchange": "B3",
+        "Type": "FII",
+        "IsoCode": "BRL"
+    },
+    {
+        "Ticker": "NSDV",
+        "Qualification": 11,
+        "Exchange": "B3",
+        "Type": "FII",
+        "IsoCode": "BRL"
+    },
+    {
+        "Ticker": "RBRR",
+        "Qualification": 11,
+        "Exchange": "B3",
+        "Type": "FII",
+        "IsoCode": "BRL"
+    },
+    {
         "Ticker": "KNRI",
         "Qualification": 11,
         "Exchange": "B3",
@@ -79,6 +107,14 @@
         "Subtype": "CRYPTO",
         "IsoCode": "BRL"
     },
+     {
+        "Ticker": "ABTC",
+        "Qualification": 11,
+        "Exchange": "B3",
+        "Type": "ETF-BR",
+        "Subtype": "CRYPTO",
+        "IsoCode": "BRL"
+    },
     {
         "Ticker": "NDIV",
         "Qualification": 11,
@@ -132,6 +168,13 @@
     },
     {
         "Ticker": "BBSE",
+        "Qualification": 3,
+        "Exchange": "B3",
+        "Type": "ACAO",
+        "IsoCode": "BRL"
+    },
+    {
+        "Ticker": "CPFE",
         "Qualification": 3,
         "Exchange": "B3",
         "Type": "ACAO",

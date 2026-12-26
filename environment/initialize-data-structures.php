@@ -17,6 +17,7 @@ try{
             Identifier VARCHAR(255),
             Email VARCHAR(255) NOT NULL UNIQUE,
             PasswordHash VARCHAR(255) NOT NULL,
+            ActivationToken VARCHAR(96) UNIQUE,
             Type ENUM('STANDARD','ADMIN') NOT NULL DEFAULT 'STANDARD',
             CreatedAt INT UNSIGNED NOT NULL,
             UpdatedAt INT UNSIGNED NULL,

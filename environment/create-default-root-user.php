@@ -33,12 +33,20 @@ try {
     }
 
     $UserDetails = UserRepository::retrieveUserDetailsByEmail($DefaultRootCredentials['Email'], ['ID']);
+
+    $Result = UserRepository::activate($UserDetails['ID']);
+
+    if(!$Result)
+        exit("User activation failed!\n");
+
+    echo "Root is activated!\n";
+
     $Result = UserRepository::changeUserType($UserDetails['ID'],'ADMIN');
 
     if(!$Result)
         exit("User type change failed!\n");
 
-    echo "Root now is Admin!\n";
+    echo "Root now is admin!\n";
 
     $Result = UserRepository::changeUserName($UserDetails['ID'], $DefaultRootCredentials['Name']);
 
