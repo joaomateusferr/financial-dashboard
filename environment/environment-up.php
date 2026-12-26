@@ -63,7 +63,7 @@ if($Mode != 'PROD'){
     $Output = [];
     $ResultCode = 0;
 
-    exec("docker run --name mailcatcher -d -p $MailCatcherApiPort:$MailCatcherApiPort -p $EmailServicePort:$EmailServicePort sj26/mailcatcher", $Output, $ResultCode);
+    exec("docker run --name mailcatcher --restart unless-stopped -d -p $MailCatcherApiPort:$MailCatcherApiPort -p $EmailServicePort:$EmailServicePort sj26/mailcatcher", $Output, $ResultCode);
 
     if(!empty($ResultCode))
         exit(5);    //Unable to run mailcatcher container
@@ -81,7 +81,7 @@ if(!empty($ResultCode))
 $Output = [];
 $ResultCode = 0;
 
-exec("docker run --name mariadb -d --network $DatabaseNetwork --network-alias $DatabaseNetworkAlias -e MYSQL_ROOT_PASSWORD='$DatabasePassword' -e MYSQL_DATABASE=system -p 3306:3306 mariadb:latest", $Output, $ResultCode);
+exec("docker run --name mariadb --restart unless-stopped -d --network $DatabaseNetwork --network-alias $DatabaseNetworkAlias -e MYSQL_ROOT_PASSWORD='$DatabasePassword' -e MYSQL_DATABASE=system -p 3306:3306 mariadb:latest", $Output, $ResultCode);
 
 if(!empty($ResultCode))
     exit(7);    //Unable to run mariadb container
@@ -91,7 +91,7 @@ if($Mode != 'CI'){
     $Output = [];
     $ResultCode = 0;
 
-    exec("docker run --name phpmyadmin -d --network $DatabaseNetwork -p 8080:80 -e PMA_HOST=$DatabaseNetworkAlias -e PMA_PORT=3306 phpmyadmin:latest", $Output, $ResultCode);
+    exec("docker run --name phpmyadmin --restart unless-stopped -d --network $DatabaseNetwork -p 8080:80 -e PMA_HOST=$DatabaseNetworkAlias -e PMA_PORT=3306 phpmyadmin:latest", $Output, $ResultCode);
 
     if(!empty($ResultCode))
         exit(8);    //Unable to run phpmyadmin container
