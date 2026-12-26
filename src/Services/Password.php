@@ -37,7 +37,7 @@ class Password {
 
     public static function generateRandomPassword(int $Size): ?string {
 
-        if($Size < 8)
+        if($Size < 8 || $Size > 50)
             return null;
 
         $Randomizer = new Randomizer();
