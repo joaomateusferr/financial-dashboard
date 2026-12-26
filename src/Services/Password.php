@@ -45,7 +45,7 @@ class Password {
         $Lowercase = implode('', range('a', 'z'));
         $Uppercase = implode('', range('A', 'Z'));
         $Numbers = implode('', range('0', '9'));
-        $Special = '().!@?#,/;+';
+        $Special = '[]().!@?,;+';
         $All = $Uppercase . $Lowercase . $Numbers . $Special;
 
         $AllSize = $Size -3;
