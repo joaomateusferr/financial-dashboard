@@ -27,6 +27,7 @@ class PublicController extends ApiBase {
 
         $Result = [
             'common-information-exchange-traded-assets-post' => ApiLimitsConstants::getExchangeTradedAssetsPost(),
+            'common-information-financial-institutions-get' => ApiLimitsConstants::getFinancialInstitutionsGet(),
         ];
 
         return self::buildResponse($Response,$Result);
