@@ -58,5 +58,6 @@ return function (App $App) {
     $App->get('/api/common-information/exchange', [ExchangeController::class, 'get']);
     $App->post('/api/common-information/financial-institutions', [FinancialInstitutionsController::class, 'create'])->add(new AuthMiddleware());
     $App->get('/api/common-information/financial-institutions', [FinancialInstitutionsController::class, 'get']);
+    $App->get('/api/common-information/search-financial-institutions', [FinancialInstitutionsController::class, 'search']);
 
 };
