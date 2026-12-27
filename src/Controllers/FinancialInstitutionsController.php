@@ -57,7 +57,7 @@ class FinancialInstitutionsController extends ApiBase {
 
         $Result = FinancialInstitutionsRepository::getByName($Data['Filter'], ['ID','Name']);
 
-        if(empty($Result))
+        if(is_null($Result))
             return self::buildResponse($Response, ['Unable to get financial institution!'], 500, true);
 
         DatabaseHelper::disconnect('common-information');
