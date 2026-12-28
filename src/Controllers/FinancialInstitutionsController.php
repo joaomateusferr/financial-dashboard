@@ -57,13 +57,33 @@ class FinancialInstitutionsController extends ApiBase {
 
         $Result = FinancialInstitutionsRepository::getByName($Data['Filter'], ['ID','Name']);
 
-        if(empty($Result))
+        if(is_null($Result))
             return self::buildResponse($Response, ['Unable to get financial institution!'], 500, true);
 
         DatabaseHelper::disconnect('common-information');
 
         return self::buildResponse($Response, $Result);
 
+
+    }
+
+    public function search(Request $Request, Response $Response) {
+
+        $Data = self::formatBody($Request->getBody()->getContents());
+
+        if(!isset($Data['Name']))
+            return self::buildResponse($Response, ["Name is required!"], 400, true);
+
+        DatabaseHelper::connect('common-information', 'common_information');
+
+        $Result = FinancialInstitutionsRepository::searchByName($Data['Name'], ['ID','Name']);
+
+        if(is_null($Result))
+            return self::buildResponse($Response, ['Unable to get financial institution!'], 500, true);
+
+        DatabaseHelper::disconnect('common-information');
+
+        return self::buildResponse($Response, $Result);
 
     }
 

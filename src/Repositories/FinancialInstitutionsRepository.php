@@ -70,7 +70,7 @@ class FinancialInstitutionsRepository {
 
     }
 
-    public static function searchByName(string $SearchTerm, array $Fields = []) : ?bool {
+    public static function searchByName(string $SearchTerm, array $Fields = []) : ?array {
 
         try{
 
@@ -82,10 +82,24 @@ class FinancialInstitutionsRepository {
 
             $FieldsString = empty($Fields) ? '*' : implode(', ', $Fields);
 
-            $Sql = "SELECT $FieldsString FROM financial_institutions WHERE MATCH(title, body) AGAINST(:SearchTerm)";
+            $Sql = "SELECT $FieldsString FROM financial_institutions WHERE MATCH(Name) AGAINST(:SearchTerm)";
             $Stmt = $KernelConnection->prepare($Sql);
             $Stmt->bindValue(':SearchTerm', $SearchTerm);
-            return $Stmt->execute();
+            $Result = $Stmt->execute();
+
+            $FinancialInstitutions = [];
+
+            if($Result && $Stmt->rowCount() > 0){
+
+                while($Row = $Stmt->fetch()){
+
+                    $FinancialInstitutions[] = $Row;
+
+                }
+
+            }
+
+            return $FinancialInstitutions;
 
         }catch (Exception $Exception){
 
