@@ -36,7 +36,7 @@ try:
         DateEnd = Date + timedelta(days=1)
         DateEnd = DateEnd.strftime("%Y-%m-%d")
 
-        Data = yf.download(Assets, start=DateStart, end=DateEnd, auto_adjust=True, progress=False)
+        Data = yf.download(Assets, start=DateStart, end=DateEnd, auto_adjust=True, progress=False, timeout=5)
         Data = Data['Close'].to_numpy()[0]
 
         Result[DateStart] = {}
