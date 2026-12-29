@@ -27,7 +27,6 @@ try:
     Content = FilePath.read_text()
     Tickers = json.loads(Content)
 
-
     Result = {}
 
     for Index, Ticker in enumerate(Tickers):
