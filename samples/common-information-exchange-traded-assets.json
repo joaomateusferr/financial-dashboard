@@ -14,13 +14,6 @@
         "IsoCode": "BRL"
     },
     {
-        "Ticker": "IRDM",
-        "Qualification": 11,
-        "Exchange": "B3",
-        "Type": "FII",
-        "IsoCode": "BRL"
-    },
-    {
         "Ticker": "NSDV",
         "Qualification": 11,
         "Exchange": "B3",
