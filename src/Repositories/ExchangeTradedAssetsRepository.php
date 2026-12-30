@@ -3,7 +3,7 @@
 namespace App\Repositories;
 
 use App\Services\MariaDB;
-use App\Services\Investidor10;
+use App\Helpers\AssetDataHelper;
 use \Exception;
 
 class ExchangeTradedAssetsRepository {
@@ -15,7 +15,7 @@ class ExchangeTradedAssetsRepository {
         try{
 
             $KernelConnection = new MariaDB('kernel', 'common_information');
-            $Sql = "SELECT ID, Ticker, AssetQualificationID, ExchangeID, MarketPrice, UpdateDate, AverageAnnualDividend, NetAverageAnnualDividend, AssetTypeID, AssetSubtypeID, IsoCode FROM exchange_traded_assets WHERE Ticker IN (".implode(',', array_fill(0, count($Assets), '?')).")";
+            $Sql = "SELECT ID, Ticker, AssetQualificationID, ExchangeID, MarketPrice, UpdateDate, AverageAnnualDividend, AssetTypeID, AssetSubtypeID, IsoCode FROM exchange_traded_assets WHERE Ticker IN (".implode(',', array_fill(0, count($Assets), '?')).")";
             $Stmt = $KernelConnection->prepare($Sql);
             $Result = $Stmt->execute($Assets);
 
@@ -112,7 +112,7 @@ class ExchangeTradedAssetsRepository {
             $KernelConnection = new MariaDB('kernel', 'common_information');
 
             $Assets = [];
-            $AssetTypeByAssetID = [];
+            $ExchangeIDByAssetID = [];
 
             foreach($AssetsToUpdate as $Asset){
 
@@ -120,7 +120,7 @@ class ExchangeTradedAssetsRepository {
 
                 $AssetQualificationStrng = empty($Asset['AssetQualificationID']) ? "AssetQualificationID IS NULL" : "AssetQualificationID = :AssetQualificationID";
 
-                $Sql = "SELECT ID, AssetTypeID FROM exchange_traded_assets WHERE Ticker = :Ticker AND $AssetQualificationStrng";
+                $Sql = "SELECT ID, ExchangeID FROM exchange_traded_assets WHERE Ticker = :Ticker AND $AssetQualificationStrng";
                 $Stmt = $KernelConnection->prepare($Sql);
                 $Stmt->bindValue(':Ticker', $Asset['Ticker']);
 
@@ -137,40 +137,50 @@ class ExchangeTradedAssetsRepository {
                 if($Result && $Stmt->rowCount() > 0){
 
                     $AssetDetails = $Stmt->fetch();
-                    $Assets[$AssetDetails['ID']] = ['FullTicker' => $FullTicker, 'AssetType' => $AssetDetails['AssetTypeID']];
-                    $AssetTypeByAssetID[$AssetDetails['ID']] = $AssetDetails['AssetTypeID'];
+                    $Assets[$AssetDetails['ID']] = ['FullTicker' => $FullTicker, 'ExchangeID' => $AssetDetails['ExchangeID']];
+                    $ExchangeIDByAssetID[$AssetDetails['ID']] = $AssetDetails['ExchangeID'];
 
                 }
 
             }
 
-            $AssetTypeIDs = array_unique(array_values($AssetTypeByAssetID));
+            $ExchangeIDs = array_unique($ExchangeIDByAssetID);
+            $ExchangeIDs = array_values(array_filter($ExchangeIDs, fn($Value) => $Value !== null));
 
-            $AssetTypesIdentifierByID = [];
+            $ExchangeYFinanceAliasByID = [];
 
-            $Sql = "SELECT ID, Identifier FROM asset_types WHERE ID IN (".implode(',', array_fill(0, count($AssetTypeIDs), '?')).")";
-            $Stmt = $KernelConnection->prepare($Sql);
-            $Result = $Stmt->execute($AssetTypeIDs);
+            if(!empty($ExchangeIDs)){
 
-            if($Result && $Stmt->rowCount() > 0){
+                $Sql = "SELECT ID, YFinanceAlias FROM exchanges WHERE ID IN (".implode(',', array_fill(0, count($ExchangeIDs), '?')).") AND YFinanceAlias IS NOT NULL";
+                $Stmt = $KernelConnection->prepare($Sql);
+                $Result = $Stmt->execute($ExchangeIDs);
 
-                while($Row = $Stmt->fetch()){
+                if($Result && $Stmt->rowCount() > 0){
 
-                    $AssetTypesIdentifierByID[$Row['ID']] = $Row['Identifier'];
+                    while($Row = $Stmt->fetch()){
+
+                        $ExchangeYFinanceAliasByID[$Row['ID']] = $Row['YFinanceAlias'];
+
+                    }
 
                 }
 
             }
 
-            $Investidor10Assets = [];
+            $Tickers = [];
 
             foreach($Assets as $ID => $Asset){
 
-                $Investidor10Assets[$Asset['FullTicker']] = $AssetTypesIdentifierByID[$Assets[$ID]['AssetType']];
+                $Ticker = $Asset['FullTicker'];
+
+                if(!empty($Asset['ExchangeID']) && !empty($ExchangeYFinanceAliasByID[$Asset['ExchangeID']]))
+                    $Ticker .= '.'.$ExchangeYFinanceAliasByID[$Asset['ExchangeID']];
+
+                $Tickers[] = $Ticker;
 
             }
 
-            $AssetsData = Investidor10::getAssetsData($Investidor10Assets);
+            $AssetsData = AssetDataHelper::get($Tickers);
 
             $AssetsResult = ['Failure' => [], 'Success' => []];
 
@@ -179,11 +189,10 @@ class ExchangeTradedAssetsRepository {
 
                 if(isset($AssetsData[$Asset['FullTicker']])){
 
-                    $Sql = 'UPDATE exchange_traded_assets SET MarketPrice = :MarketPrice, AverageAnnualDividend = :AverageAnnualDividend, NetAverageAnnualDividend = :NetAverageAnnualDividend, UpdateDate = :UpdateDate WHERE ID = :ID';
+                    $Sql = 'UPDATE exchange_traded_assets SET MarketPrice = :MarketPrice, AverageAnnualDividend = :AverageAnnualDividend, UpdateDate = :UpdateDate WHERE ID = :ID';
                     $Stmt = $KernelConnection->prepare($Sql);
                     $Stmt->bindValue(':MarketPrice', $AssetsData[$Asset['FullTicker']]['MarketPrice']);
                     $Stmt->bindValue(':AverageAnnualDividend', $AssetsData[$Asset['FullTicker']]['AnnualPayment']);
-                    $Stmt->bindValue(':NetAverageAnnualDividend', $AssetsData[$Asset['FullTicker']]['NetAnnualPayment']);
                     $Stmt->bindValue(':UpdateDate', time());
                     $Stmt->bindValue(':ID', $ID);
                     $Result = $Stmt->execute();
