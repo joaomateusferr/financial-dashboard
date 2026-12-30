@@ -15,7 +15,7 @@ class ExchangeTradedAssetsRepository {
         try{
 
             $KernelConnection = new MariaDB('kernel', 'common_information');
-            $Sql = "SELECT ID, Ticker, AssetQualificationID, ExchangeID, MarketPrice, UpdateDate, AverageAnnualDividend, NetAverageAnnualDividend, AssetTypeID, AssetSubtypeID, IsoCode FROM exchange_traded_assets WHERE Ticker IN (".implode(',', array_fill(0, count($Assets), '?')).")";
+            $Sql = "SELECT ID, Ticker, AssetQualificationID, ExchangeID, MarketPrice, UpdateDate, AverageAnnualDividend, AssetTypeID, AssetSubtypeID, IsoCode FROM exchange_traded_assets WHERE Ticker IN (".implode(',', array_fill(0, count($Assets), '?')).")";
             $Stmt = $KernelConnection->prepare($Sql);
             $Result = $Stmt->execute($Assets);
 
