@@ -31,7 +31,10 @@ class ExchangeTradedAssetsRepository {
                     }
 
                     $Ticker = $Row['Ticker'];
-                    unset($Row['Ticker']);
+
+                    if(!empty($Row['AssetQualificationID']))
+                        $Ticker .= $Row['AssetQualificationID'];
+
                     $AssetsDetails[$Ticker] = $Row;
 
                 }
