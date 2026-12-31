@@ -24,10 +24,18 @@ class FinancialInstitutionsController extends ApiBase {
 
         $Data = self::formatBody($Request->getBody()->getContents());
 
-        if(!isset($Data['Name']))
+        if(empty($Data['Name']))
             return self::buildResponse($Response, ["Name is required!"], 400, true);
 
+        if(!is_string($Data['Name']))
+            return self::buildResponse($Response, ["Name must be a string!"], 400, true);
+
         DatabaseHelper::connect('common-information', 'common_information');
+
+        $FinancialInstitutions = FinancialInstitutionsRepository::getByName([$Data['Name']], ['ID']);
+
+        if(!empty($FinancialInstitutions))
+            return self::buildResponse($Response, ["Financial institution already exists!"], 409, true);
 
         $Result = FinancialInstitutionsRepository::create($Data['Name']);
 
