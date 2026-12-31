@@ -17,7 +17,8 @@ try{
             Date DATE NOT NULL,
             FinancialInstitutionID BIGINT UNSIGNED NOT NULL,
             Quantity DECIMAL(20,8) NOT NULL DEFAULT 0,
-            Price DECIMAL(20,8) NOT NULL DEFAULT 0
+            Price DECIMAL(20,8) NOT NULL DEFAULT 0,
+            OtherCosts DECIMAL(20,8) NOT NULL DEFAULT 0
         )",
         "CREATE INDEX IDX_ExchangeTradedAssetID ON exchange_traded_assets_operations (ExchangeTradedAssetID)",
     ];
