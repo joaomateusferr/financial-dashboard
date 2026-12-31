@@ -3,18 +3,24 @@
 namespace App\Repositories;
 
 use App\Services\MariaDB;
+use App\Services\Log;
 use App\Helpers\AssetDataHelper;
+use App\Helpers\DatabaseHelper;
 use \Exception;
 
 class ExchangeTradedAssetsRepository {
 
-    public static function get(array $Assets) : array {
+    public static function get(array $Assets) : ?array {
 
         $AssetsDetails = [];
 
         try{
 
-            $KernelConnection = new MariaDB('kernel', 'common_information');
+            $KernelConnection = DatabaseHelper::getConnection('common_information');
+
+            if(empty($KernelConnection))
+                return null;
+
             $Sql = "SELECT ID, Ticker, AssetQualificationID, ExchangeID, MarketPrice, UpdateDate, AverageAnnualDividend, AssetTypeID, AssetSubtypeID, IsoCode FROM exchange_traded_assets WHERE Ticker IN (".implode(',', array_fill(0, count($Assets), '?')).")";
             $Stmt = $KernelConnection->prepare($Sql);
             $Result = $Stmt->execute($Assets);
@@ -31,7 +37,10 @@ class ExchangeTradedAssetsRepository {
                     }
 
                     $Ticker = $Row['Ticker'];
-                    unset($Row['Ticker']);
+
+                    if(!empty($Row['AssetQualificationID']))
+                        $Ticker .= $Row['AssetQualificationID'];
+
                     $AssetsDetails[$Ticker] = $Row;
 
                 }
@@ -40,12 +49,8 @@ class ExchangeTradedAssetsRepository {
 
         } catch (Exception $Exception){
 
-            return [];
-           //add logs here
-
-        } finally {
-
-            $KernelConnection->close();
+            Log::add('ALERT','get-exchange-traded-assets', $Exception->getMessage());
+            return null;
 
         }
 

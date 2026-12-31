@@ -42,6 +42,7 @@
         "initialize-data-structures-user": "@php ./environment/initialize-data-structures-user.php",
         "initial-data-dump-common-information": "@php ./environment/initial-data-dump-common-information.php",
         "clear-database": "@php ./environment/clear-databases.php",
+        "load-load-test-data": "@php ./scripts/load-load-test-data.php",
         "user-tests": "./vendor/bin/phpunit --testsuite sequential-user",
         "sequential-common-information-exchange-traded-assets-tests": "./vendor/bin/phpunit --testsuite sequential-common-information-exchange-traded-assets",
         "tests": "./vendor/bin/phpunit --exclude-testsuite sequential-user,sequential-common-information-exchange-traded-assets",

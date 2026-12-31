@@ -9,6 +9,7 @@ use App\Constants\ApiLimitsConstants;
 use App\Repositories\SessionRepository;
 use App\Repositories\ExchangeRepository;
 use App\Repositories\ExchangeTradedAssetsRepository;
+use App\Helpers\DatabaseHelper;
 
 class ExchangeTradedAssetsController extends ApiBase {
 
@@ -19,7 +20,9 @@ class ExchangeTradedAssetsController extends ApiBase {
         if(empty($Assets))
             return self::buildResponse($Response, ['Assets are required!'], 400, true);
 
+        DatabaseHelper::connect('kernel', 'common_information');
         $AssetsDetails = ExchangeTradedAssetsRepository::get($Assets);
+        DatabaseHelper::disconnect('common_information');
 
         return self::buildResponse($Response, $AssetsDetails);
 
