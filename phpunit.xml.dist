@@ -49,5 +49,13 @@
             <file>tests/sequential/common-information/exchange-traded-assets/AddCommonInformationExchangeTradedAssetsValidUsdWithSubtypeAssetTest.php</file>
             <file>tests/sequential/common-information/exchange-traded-assets/AddCommonInformationExchangeTradedAssetsValidUsdWithoutSubtypeAssetTest.php</file>
         </testsuite>
+        <testsuite name="sequential-common-information-financial-institutions">
+            <file>tests/sequential/common-information/financial-institutions/CreateFinancialInstitutionsNoAuthTest.php</file>
+            <file>tests/sequential/common-information/financial-institutions/CreateFinancialInstitutionsStandardUserUnauthorizedTest.php</file>
+            <file>tests/sequential/common-information/financial-institutions/CreateFinancialInstitutionsNoNameTest.php</file>
+            <file>tests/sequential/common-information/financial-institutions/CreateFinancialInstitutionsNameNotStringTest.php</file>
+            <file>tests/sequential/common-information/financial-institutions/CreateValidFinancialInstitutionsTest.php</file>
+            <file>tests/sequential/common-information/financial-institutions/CreateValidFinancialInstitutionsTestAlreadyCreated.php</file>
+        </testsuite>
     </testsuites>
 </phpunit>

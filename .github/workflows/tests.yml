@@ -58,5 +58,8 @@ jobs:
       - name: Sequential common information exchange traded assets tests
         run: ./vendor/bin/phpunit --testsuite sequential-common-information-exchange-traded-assets
 
+      - name: Sequential common information financial institutions tests
+        run: ./vendor/bin/phpunit --testsuite sequential-common-information-financial-institutions
+
       - name: Tests
-        run: ./vendor/bin/phpunit --exclude-testsuite sequential-user,sequential-common-information-exchange-traded-assets
+        run: ./vendor/bin/phpunit --exclude-testsuite sequential-user,sequential-common-information-exchange-traded-assets,sequential-common-information-financial-institutions
