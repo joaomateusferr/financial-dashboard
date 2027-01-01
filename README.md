@@ -45,6 +45,12 @@ Running this command will **delete all** local databases to initialize the test 
 composer run-script --timeout=120 run-all-tests
 ```
 
+### Load load test data
+
+```shell
+composer run-script --timeout=120 load-load-test-data
+```
+
 ### Clear all application containers
 
 ```shell
