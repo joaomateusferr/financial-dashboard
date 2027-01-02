@@ -5,7 +5,7 @@ require dirname(__DIR__,4).'/config.php';
 use TestDependencies\HTTP\HTTPResponseTest;
 use App\Constants\UsersConstants;
 
-final class CreateValidFinancialInstitutionsTestAlreadyCreated extends HTTPResponseTest {
+final class CreateValidFinancialInstitutionsAlreadyCreatedTest extends HTTPResponseTest {
 
     public static function setUpBeforeClass(): void {
 
