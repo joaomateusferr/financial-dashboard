@@ -55,7 +55,11 @@
             <file>tests/sequential/common-information/financial-institutions/CreateFinancialInstitutionsNoNameTest.php</file>
             <file>tests/sequential/common-information/financial-institutions/CreateFinancialInstitutionsNameNotStringTest.php</file>
             <file>tests/sequential/common-information/financial-institutions/CreateValidFinancialInstitutionsTest.php</file>
-            <file>tests/sequential/common-information/financial-institutions/CreateValidFinancialInstitutionsTestAlreadyCreated.php</file>
+            <file>tests/sequential/common-information/financial-institutions/CreateValidFinancialInstitutionsAlreadyCreatedTest.php</file>
+            <file>tests/sequential/common-information/financial-institutions/GetValidFinancialInstitutionsTest.php</file>
+            <file>tests/sequential/common-information/financial-institutions/GetInvalidFinancialInstitutionsTest.php</file>
+            <file>tests/sequential/common-information/financial-institutions/GetValidAndInvalidFinancialInstitutionsTest.php</file>
+            <file>tests/sequential/common-information/financial-institutions/GetTwoValidFinancialInstitutionsTest.php</file>
         </testsuite>
     </testsuites>
 </phpunit>
